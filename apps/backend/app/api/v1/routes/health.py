@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.core.config import settings
 
@@ -6,10 +6,39 @@ router = APIRouter()
 
 
 @router.get("/")
-async def health_check():
+async def health_check(request: Request):
+    mongodb_status = (
+        "connected"
+        if request.app.state.mongodb_database is not None
+        else "disconnected"
+    )
+
+    groq_status = (
+        "connected" if request.app.state.groq_client is not None else "disconnected"
+    )
+
+    google_status = (
+        "connected" if request.app.state.gemini_client is not None else "disconnected"
+    )
+
+    services = {
+        "mongodb": mongodb_status,
+        "groq": groq_status,
+        "google": google_status,
+    }
+
+    required_services = ["mongodb", "groq"]
+
+    status = (
+        "ok"
+        if all(services[service] == "connected" for service in required_services)
+        else "down"
+    )
+
     return {
-        "status": "ok",
+        "status": status,
         "application": "NOVA",
         "environment": settings.app_env,
         "version": "v1",
+        "services": services,
     }
