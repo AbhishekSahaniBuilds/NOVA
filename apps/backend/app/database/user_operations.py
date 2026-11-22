@@ -120,7 +120,7 @@ async def update_user(database, user_id: ObjectId, update_data: dict):
         return {
             "provider": "mongodb",
             "success": True,
-            "user": user,
+            "user": str(user),
         }
 
     except DuplicateKeyError:
@@ -152,7 +152,7 @@ async def delete_user(database, user_id: ObjectId):
         return {
             "provider": "mongodb",
             "success": True,
-            "deleted_user_id": user_id,
+            "deleted_user_id": str(user_id),
         }
 
     except Exception:

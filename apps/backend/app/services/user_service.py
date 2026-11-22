@@ -1,0 +1,83 @@
+from datetime import datetime, timezone
+
+from app.core.security import hash_password, verify_password
+from app.database import user_operations
+
+
+async def update_user_profile(database, current_user, update_data):
+    changes = {}
+
+    username = update_data.get("username")
+    current_password = update_data.get("current_password")
+    new_password = update_data.get("new_password")
+
+    if username is not None:
+        existing_user = await user_operations.get_user_by_username(
+            database=database,
+            username=username,
+        )
+
+        if existing_user.get("success"):
+            if existing_user["user"]["_id"] != current_user["_id"]:
+                return {
+                    "success": False,
+                    "error": "Username already exists",
+                }
+        elif existing_user.get("error") != "User does not exist":
+            return existing_user
+
+        changes["username"] = username
+
+    if current_password is not None and new_password is not None:
+        password_response = await verify_password(
+            password=current_password,
+            password_hash=current_user["password_hash"],
+        )
+
+        if not password_response.get("success"):
+            return password_response
+
+        if not password_response.get("is_valid"):
+            return {
+                "success": False,
+                "error": "Current password is incorrect",
+            }
+
+        hash_response = await hash_password(new_password)
+
+        if not hash_response.get("success"):
+            return hash_response
+
+        changes["password_hash"] = hash_response["hashed_password"]
+
+    if not changes:
+        return {
+            "success": False,
+            "error": "No changes provided",
+        }
+
+    changes["updated_at"] = datetime.now(timezone.utc)
+
+    return await user_operations.update_user(
+        database=database,
+        user_id=current_user["_id"],
+        update_data=changes,
+    )
+
+
+async def delete_user_profile(database, user):
+    user_id = user["_id"]
+
+    user_response = await user_operations.delete_user(
+        database=database,
+        user_id=user_id,
+    )
+
+    if not user_response.get("success"):
+        return user_response
+
+    return {
+        "success": True,
+        "deleted_user_id": str(user_id),
+        "message": "User account deleted successfully",
+    }
