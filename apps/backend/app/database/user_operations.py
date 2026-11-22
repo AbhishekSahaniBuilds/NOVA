@@ -1,0 +1,163 @@
+from datetime import datetime, timezone
+
+from bson import ObjectId
+from pymongo.errors import DuplicateKeyError
+
+from app.database.collections import get_users_collection
+from app.database.models import UserDatabaseModel
+
+
+async def create_user(database, user_data: UserDatabaseModel):
+    try:
+        user_document = user_data.model_dump(by_alias=True)
+
+        result = await get_users_collection(database).insert_one(user_document)
+
+        return {
+            "provider": "mongodb",
+            "success": True,
+            "user_id": result.inserted_id,
+        }
+
+    except DuplicateKeyError:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Username already exists",
+        }
+
+    except Exception:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Failed to create user",
+        }
+
+
+async def get_user_by_username(database, username: str):
+    try:
+        user = await get_users_collection(database).find_one({"username": username})
+
+        if user is None:
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "User does not exist",
+            }
+
+        return {
+            "provider": "mongodb",
+            "success": True,
+            "user": user,
+        }
+
+    except Exception:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Failed to retrieve user",
+        }
+
+
+async def get_user_by_id(database, user_id: ObjectId):
+    try:
+        user = await get_users_collection(database).find_one({"_id": user_id})
+
+        if user is None:
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "User does not exist",
+            }
+
+        return {
+            "provider": "mongodb",
+            "success": True,
+            "user": user,
+        }
+
+    except Exception:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Failed to retrieve user",
+        }
+
+
+async def update_user(database, user_id: ObjectId, update_data: dict):
+    try:
+        allowed_fields = {"username"}
+
+        updates = {
+            key: value for key, value in update_data.items() if key in allowed_fields
+        }
+
+        if not updates:
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "No valid fields provided for update",
+            }
+
+        updates["updated_at"] = datetime.now(timezone.utc)
+
+        user_collection = get_users_collection(database)
+
+        result = await user_collection.update_one(
+            {"_id": user_id},
+            {"$set": updates},
+        )
+
+        if result.matched_count == 0:
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "User does not exist",
+            }
+
+        user = await user_collection.find_one({"_id": user_id})
+
+        return {
+            "provider": "mongodb",
+            "success": True,
+            "user": user,
+        }
+
+    except DuplicateKeyError:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Username already exists",
+        }
+
+    except Exception:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Failed to update user",
+        }
+
+
+async def delete_user(database, user_id: ObjectId):
+    try:
+        result = await get_users_collection(database).delete_one({"_id": user_id})
+
+        if result.deleted_count == 0:
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "User does not exist",
+            }
+
+        return {
+            "provider": "mongodb",
+            "success": True,
+            "deleted_user_id": user_id,
+        }
+
+    except Exception:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Failed to delete user",
+        }
