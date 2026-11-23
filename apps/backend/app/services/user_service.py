@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from app.core.security import hash_password, verify_password
-from app.database import user_operations
+from app.database import conversation_operations, user_operations
 
 
 async def update_user_profile(database, current_user, update_data):
@@ -28,7 +28,19 @@ async def update_user_profile(database, current_user, update_data):
 
         changes["username"] = username
 
+    if (current_password is None) != (new_password is None):
+        return {
+            "success": False,
+            "error": "Both current password and new password are required",
+        }
+
     if current_password is not None and new_password is not None:
+        if not new_password:
+            return {
+                "success": False,
+                "error": "New password cannot be empty",
+            }
+
         password_response = await verify_password(
             password=current_password,
             password_hash=current_user["password_hash"],
@@ -76,8 +88,22 @@ async def delete_user_profile(database, user):
     if not user_response.get("success"):
         return user_response
 
+    conversation_response = await conversation_operations.delete_user_conversations(
+        database=database,
+        user_id=user_id,
+    )
+
+    if not conversation_response.get("success"):
+        return {
+            "success": False,
+            "error": "User account was deleted, but conversation cleanup failed",
+            "user_deleted": True,
+            "cleanup_error": conversation_response.get("error"),
+        }
+
     return {
         "success": True,
         "deleted_user_id": str(user_id),
+        "deleted_conversations": conversation_response.get("deleted_count", 0),
         "message": "User account deleted successfully",
     }

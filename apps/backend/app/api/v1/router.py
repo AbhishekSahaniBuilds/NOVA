@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1.routes import auth, chat, health, root, users
+from app.api.v1.routes import auth, chat, conversations, health, root, users
 
 v1_api_router = APIRouter()
 
@@ -10,3 +10,7 @@ v1_api_router.include_router(chat.router, prefix="/chat", tags=["Chat"])
 
 v1_api_router.include_router(auth.router, prefix="/auth", tags=["Authorization"])
 v1_api_router.include_router(users.router, prefix="/users", tags=["Users"])
+
+v1_api_router.include_router(
+    conversations.router, prefix="/conversations", tags=["conversations"]
+)

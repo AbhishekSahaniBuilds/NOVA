@@ -42,3 +42,9 @@ class MessagesDatabaseModel(DatabaseModel):
 class RawUserDatabaseModel(DatabaseModel):
     username: str
     password: str
+
+
+class RawConversationsDatabaseModel(DatabaseModel):
+    user_id: ObjectId
+    title: str
+    is_archived: bool = False
