@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from app.core.security import hash_password, verify_password
-from app.database import conversation_operations, user_operations
+from app.database import conversation_operations, message_operations, user_operations
 
 
 async def update_user_profile(database, current_user, update_data):
@@ -80,13 +80,17 @@ async def update_user_profile(database, current_user, update_data):
 async def delete_user_profile(database, user):
     user_id = user["_id"]
 
-    user_response = await user_operations.delete_user(
+    message_response = await message_operations.delete_user_messages(
         database=database,
         user_id=user_id,
     )
 
-    if not user_response.get("success"):
-        return user_response
+    if not message_response.get("success"):
+        return {
+            "success": False,
+            "error": "Failed to delete user messages",
+            "cleanup_error": message_response.get("error"),
+        }
 
     conversation_response = await conversation_operations.delete_user_conversations(
         database=database,
@@ -96,14 +100,29 @@ async def delete_user_profile(database, user):
     if not conversation_response.get("success"):
         return {
             "success": False,
-            "error": "User account was deleted, but conversation cleanup failed",
-            "user_deleted": True,
+            "error": "Failed to delete user conversations",
+            "deleted_messages": message_response.get("deleted_count", 0),
             "cleanup_error": conversation_response.get("error"),
+        }
+
+    user_response = await user_operations.delete_user(
+        database=database,
+        user_id=user_id,
+    )
+
+    if not user_response.get("success"):
+        return {
+            "success": False,
+            "error": "User cleanup completed, but account deletion failed",
+            "deleted_messages": message_response.get("deleted_count", 0),
+            "deleted_conversations": conversation_response.get("deleted_count", 0),
+            "cleanup_error": user_response.get("error"),
         }
 
     return {
         "success": True,
         "deleted_user_id": str(user_id),
+        "deleted_messages": message_response.get("deleted_count", 0),
         "deleted_conversations": conversation_response.get("deleted_count", 0),
         "message": "User account deleted successfully",
     }

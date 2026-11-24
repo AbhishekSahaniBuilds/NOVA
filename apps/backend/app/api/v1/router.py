@@ -12,5 +12,7 @@ v1_api_router.include_router(auth.router, prefix="/auth", tags=["Authorization"]
 v1_api_router.include_router(users.router, prefix="/users", tags=["Users"])
 
 v1_api_router.include_router(
-    conversations.router, prefix="/conversations", tags=["conversations"]
+    conversations.router,
+    prefix="/conversations",
+    tags=["Conversations"],
 )

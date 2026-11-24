@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from app.api.v1.dependencies.authentication import get_current_user
+from app.api.v1.routes.messages import router as message_router
 from app.api.v1.schemas import conversations as conversations_schema
 from app.services import conversation_service
 
 router = APIRouter()
-
+router.include_router(message_router)
+router.include_router(message_router)
 
 def handle_service_error(result: dict):
     error = result.get("error")
@@ -188,4 +190,5 @@ async def delete_conversation(
     return {
         "success": True,
         "deleted_conversation_id": result.get("deleted_conversation_id"),
+        "deleted_messages": result.get("deleted_messages", 0),
     }

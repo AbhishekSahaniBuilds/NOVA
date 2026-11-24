@@ -48,5 +48,4 @@ async def get_user(
     response = await user_service.delete_user_profile(
         database=database, user=current_user
     )
-
     return response

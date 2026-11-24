@@ -3,7 +3,7 @@ import logging
 from bson import ObjectId
 
 from app.api.v1.schemas.conversations import CreateConversationSchema
-from app.database import conversation_operations
+from app.database import conversation_operations, message_operations
 from app.database.models import ConversationsDatabaseModel
 
 logger = logging.getLogger(__name__)
@@ -204,11 +204,47 @@ async def delete_conversation(
                 "error": "Invalid conversation ID",
             }
 
-        return await conversation_operations.delete_conversation(
+        conversation_response = await conversation_operations.get_conversation_by_id(
             database=database,
             conversation_id=object_id,
             user_id=current_user["_id"],
         )
+
+        if not conversation_response.get("success"):
+            return conversation_response
+
+        message_response = await message_operations.delete_conversation_messages(
+            database=database,
+            conversation_id=object_id,
+            user_id=current_user["_id"],
+        )
+
+        if not message_response.get("success"):
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "Failed to delete conversation messages",
+                "cleanup_error": message_response.get("error"),
+            }
+
+        result = await conversation_operations.delete_conversation(
+            database=database,
+            conversation_id=object_id,
+            user_id=current_user["_id"],
+        )
+
+        if not result.get("success"):
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "Messages were deleted, but conversation deletion failed",
+                "deleted_messages": message_response.get("deleted_count", 0),
+                "cleanup_error": result.get("error"),
+            }
+
+        result["deleted_messages"] = message_response.get("deleted_count", 0)
+
+        return result
 
     except Exception:
         logger.exception("Failed to delete conversation")
