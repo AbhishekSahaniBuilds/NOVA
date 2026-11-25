@@ -32,7 +32,8 @@ async def _authenticate_user(
             detail="Database service unavailable",
         )
 
-    user_id = ObjectId(token_response["payload"]["sub"])
+    payload = token_response["payload"]
+    user_id = ObjectId(payload["sub"])
 
     user_response = await get_user_by_id(
         database=database,
@@ -52,7 +53,19 @@ async def _authenticate_user(
             detail="Unable to verify user account",
         )
 
-    return user_response["user"]
+    user = user_response["user"]
+
+    token_version = payload.get("token_version", 0)
+    current_version = user.get("token_version", 0)
+
+    if type(current_version) is not int or token_version != current_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session is no longer valid. Please log in again.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return user
 
 
 async def get_current_user(

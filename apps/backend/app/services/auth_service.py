@@ -42,6 +42,7 @@ async def register_user(database, user_raw_data: models.RawUserDatabaseModel):
     user_data = models.UserDatabaseModel(
         username=user_raw_data.username,
         password_hash=password_response["hashed_password"],
+        token_version=0,
         created_at=created_at,
         updated_at=created_at,
     )
@@ -101,7 +102,7 @@ async def login_user(database, user_raw_data: models.RawUserDatabaseModel):
         if not new_password_response.get("success"):
             return new_password_response
 
-        await user_operations.update_user(
+        update_response = await user_operations.update_user(
             database=database,
             user_id=user["_id"],
             update_data={
@@ -109,12 +110,23 @@ async def login_user(database, user_raw_data: models.RawUserDatabaseModel):
             },
         )
 
-    access_response = create_access_token(str(user["_id"]))
+        if not update_response.get("success"):
+            return update_response
+
+    token_version = user.get("token_version", 0)
+
+    access_response = create_access_token(
+        str(user["_id"]),
+        token_version,
+    )
 
     if not access_response.get("success"):
         return access_response
 
-    refresh_response = create_refresh_token(str(user["_id"]))
+    refresh_response = create_refresh_token(
+        str(user["_id"]),
+        token_version,
+    )
 
     if not refresh_response.get("success"):
         return refresh_response
@@ -144,7 +156,8 @@ async def refresh_access_token(database, refresh_token: str):
             "error": token_response.get("error"),
         }
 
-    user_id = ObjectId(token_response["payload"]["sub"])
+    payload = token_response["payload"]
+    user_id = ObjectId(payload["sub"])
 
     user_response = await user_operations.get_user_by_id(
         database=database,
@@ -161,7 +174,22 @@ async def refresh_access_token(database, refresh_token: str):
 
         return user_response
 
-    access_response = create_access_token(str(user_id))
+    user = user_response["user"]
+
+    token_version = payload.get("token_version", 0)
+    current_version = user.get("token_version", 0)
+
+    if type(current_version) is not int or token_version != current_version:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "User session is no longer valid",
+        }
+
+    access_response = create_access_token(
+        str(user_id),
+        current_version,
+    )
 
     if not access_response.get("success"):
         return access_response
@@ -173,4 +201,20 @@ async def refresh_access_token(database, refresh_token: str):
             "access_token": access_response["access_token"],
         },
         "message": "Access token refreshed successfully",
+    }
+
+
+async def logout_user(database, user_id: ObjectId):
+    response = await user_operations.increment_token_version(
+        database=database,
+        user_id=user_id,
+    )
+
+    if not response.get("success"):
+        return response
+
+    return {
+        "provider": "mongodb",
+        "success": True,
+        "message": "Logged out successfully",
     }

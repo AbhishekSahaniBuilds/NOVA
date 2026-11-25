@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from app.api.v1.dependencies.authentication import get_current_user
 from app.api.v1.schemas import auth
 from app.services import auth_service
 
@@ -130,11 +131,20 @@ async def refresh_access_token(
             "Invalid token",
             "Invalid token type",
             "Invalid user ID",
+            "Invalid token version",
             "User session is no longer valid",
         }:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail=error,
+            )
+
+        if error in {
+            "Failed to retrieve user",
+        }:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Database operation failed",
             )
 
         raise HTTPException(
@@ -145,5 +155,35 @@ async def refresh_access_token(
     return {
         "success": True,
         "tokens": response["tokens"],
+        "message": response["message"],
+    }
+
+
+@router.post("/logout", status_code=status.HTTP_200_OK)
+async def logout_user(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+):
+    database = getattr(request.app.state, "mongodb_database", None)
+
+    if database is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database service is unavailable",
+        )
+
+    response = await auth_service.logout_user(
+        database=database,
+        user_id=current_user["_id"],
+    )
+
+    if not response.get("success"):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=response.get("error", "Logout failed"),
+        )
+
+    return {
+        "success": True,
         "message": response["message"],
     }

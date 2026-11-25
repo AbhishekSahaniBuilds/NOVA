@@ -60,13 +60,17 @@ async def verify_password(
         }
 
 
-def create_access_token(user_id: str) -> dict[str, Any]:
+def create_access_token(
+    user_id: str,
+    token_version: int = 0,
+) -> dict[str, Any]:
     try:
         now = datetime.now(timezone.utc)
 
         payload = {
             "sub": str(user_id),
             "type": "access",
+            "token_version": token_version,
             "iat": now,
             "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
         }
@@ -89,13 +93,17 @@ def create_access_token(user_id: str) -> dict[str, Any]:
         }
 
 
-def create_refresh_token(user_id: str) -> dict[str, Any]:
+def create_refresh_token(
+    user_id: str,
+    token_version: int = 0,
+) -> dict[str, Any]:
     try:
         now = datetime.now(timezone.utc)
 
         payload = {
             "sub": str(user_id),
             "type": "refresh",
+            "token_version": token_version,
             "iat": now,
             "exp": now + timedelta(days=settings.refresh_token_expire_days),
         }
@@ -140,6 +148,11 @@ def decode_token(
 
         if not isinstance(user_id, str) or not ObjectId.is_valid(user_id):
             raise ValueError("Invalid user ID")
+
+        token_version = payload.get("token_version", 0)
+
+        if type(token_version) is not int or token_version < 0:
+            raise ValueError("Invalid token version")
 
         return {
             "success": True,

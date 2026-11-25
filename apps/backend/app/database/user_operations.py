@@ -84,9 +84,14 @@ async def get_user_by_id(database, user_id: ObjectId):
         }
 
 
-async def update_user(database, user_id: ObjectId, update_data: dict):
+async def update_user(
+    database,
+    user_id: ObjectId,
+    update_data: dict,
+    revoke_sessions: bool = False,
+):
     try:
-        allowed_fields = {"username"}
+        allowed_fields = {"username", "password_hash"}
 
         updates = {
             key: value for key, value in update_data.items() if key in allowed_fields
@@ -101,11 +106,16 @@ async def update_user(database, user_id: ObjectId, update_data: dict):
 
         updates["updated_at"] = datetime.now(timezone.utc)
 
+        update_query = {"$set": updates}
+
+        if revoke_sessions:
+            update_query["$inc"] = {"token_version": 1}
+
         user_collection = get_users_collection(database)
 
         result = await user_collection.update_one(
             {"_id": user_id},
-            {"$set": updates},
+            update_query,
         )
 
         if result.matched_count == 0:
@@ -135,6 +145,36 @@ async def update_user(database, user_id: ObjectId, update_data: dict):
             "provider": "mongodb",
             "success": False,
             "error": "Failed to update user",
+        }
+
+
+async def increment_token_version(database, user_id: ObjectId):
+    try:
+        result = await get_users_collection(database).update_one(
+            {"_id": user_id},
+            {
+                "$inc": {"token_version": 1},
+                "$set": {"updated_at": datetime.now(timezone.utc)},
+            },
+        )
+
+        if result.matched_count == 0:
+            return {
+                "provider": "mongodb",
+                "success": False,
+                "error": "User does not exist",
+            }
+
+        return {
+            "provider": "mongodb",
+            "success": True,
+        }
+
+    except Exception:
+        return {
+            "provider": "mongodb",
+            "success": False,
+            "error": "Failed to invalidate user sessions",
         }
 
 

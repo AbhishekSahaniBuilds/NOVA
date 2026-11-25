@@ -6,6 +6,7 @@ from app.database import conversation_operations, message_operations, user_opera
 
 async def update_user_profile(database, current_user, update_data):
     changes = {}
+    password_changed = False
 
     username = update_data.get("username")
     current_password = update_data.get("current_password")
@@ -23,6 +24,7 @@ async def update_user_profile(database, current_user, update_data):
                     "success": False,
                     "error": "Username already exists",
                 }
+
         elif existing_user.get("error") != "User does not exist":
             return existing_user
 
@@ -61,6 +63,7 @@ async def update_user_profile(database, current_user, update_data):
             return hash_response
 
         changes["password_hash"] = hash_response["hashed_password"]
+        password_changed = True
 
     if not changes:
         return {
@@ -74,6 +77,7 @@ async def update_user_profile(database, current_user, update_data):
         database=database,
         user_id=current_user["_id"],
         update_data=changes,
+        revoke_sessions=password_changed,
     )
 
 

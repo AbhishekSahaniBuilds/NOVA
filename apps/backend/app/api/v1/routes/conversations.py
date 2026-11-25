@@ -7,7 +7,7 @@ from app.services import conversation_service
 
 router = APIRouter()
 router.include_router(message_router)
-router.include_router(message_router)
+
 
 def handle_service_error(result: dict):
     error = result.get("error")

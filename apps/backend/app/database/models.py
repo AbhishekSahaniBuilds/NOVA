@@ -13,6 +13,7 @@ class UserDatabaseModel(DatabaseModel):
     id: ObjectId = Field(default_factory=ObjectId, alias="_id")
     username: str
     password_hash: str
+    token_version: int = 0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -36,9 +37,6 @@ class MessagesDatabaseModel(DatabaseModel):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
-# ===========================================================
-# Raw data
-# ===========================================================
 class RawUserDatabaseModel(DatabaseModel):
     username: str
     password: str

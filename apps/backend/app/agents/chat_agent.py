@@ -10,7 +10,7 @@ from app.tools.tool_registry import validate_tool_calls
 
 logger = logging.getLogger(__name__)
 
-MAX_MESSAGE_HISTORY = 30
+MAX_MESSAGE_HISTORY = 150
 
 
 async def process_chat(
@@ -37,9 +37,7 @@ async def process_chat(
                     "error": "Tool approval is only available in control mode.",
                 }
 
-            requested_calls = [
-                call.model_dump() for call in tool_approval.tool_calls
-            ]
+            requested_calls = [call.model_dump() for call in tool_approval.tool_calls]
             approved_calls, validation_error = validate_tool_calls(requested_calls)
             if approved_calls is None:
                 logger.warning(
