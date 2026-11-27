@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.core.config import settings
 from app.core.database import connect_to_mongodb, disconnect_from_mongodb
+from app.database.setup import setup_database
 from app.services.ai.google_service import (
     connect_to_gemini,
     disconnect_to_gemini,
@@ -29,16 +30,26 @@ async def lifespan(app: FastAPI):
             mongodb_result = await connect_to_mongodb()
 
             if mongodb_result.get("success"):
-                app.state.mongodb_client = mongodb_result.get("client")
-                app.state.mongodb_database = mongodb_result.get("database")
-                logger.info("MongoDB connected successfully.")
+                app.state.mongodb_client = mongodb_result["client"]
+                app.state.mongodb_database = mongodb_result["database"]
+
+                await setup_database(app.state.mongodb_database)
+
+                logger.info("MongoDB connected and database setup completed.")
+
             else:
                 logger.error(
                     "MongoDB connection failed: %s",
                     mongodb_result.get("error"),
                 )
+
         except Exception:
-            logger.exception("Unexpected error while connecting to MongoDB.")
+            logger.exception("MongoDB connection or database setup failed.")
+
+            if app.state.mongodb_client is not None:
+                await disconnect_from_mongodb(app.state.mongodb_client)
+                app.state.mongodb_client = None
+                app.state.mongodb_database = None
 
         try:
             groq_result = await connect_to_groq()
@@ -51,6 +62,7 @@ async def lifespan(app: FastAPI):
                     "Groq connection failed: %s",
                     groq_result.get("error"),
                 )
+
         except Exception:
             logger.exception("Unexpected error while connecting to Groq.")
 
@@ -66,6 +78,7 @@ async def lifespan(app: FastAPI):
                         "Gemini connection failed: %s",
                         gemini_result.get("error"),
                     )
+
             except Exception:
                 logger.exception("Unexpected error while connecting to Gemini.")
 

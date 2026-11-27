@@ -1,4 +1,3 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import favicon16 from "../../../packages/brand-assets/icons/web/generated/16x16.png";
@@ -48,11 +47,7 @@ async function startApplication() {
   try {
     await initializeAPI();
 
-    root.render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    root.render(<App />);
   } catch (error) {
     root.render(
       <main>

@@ -1,0 +1,366 @@
+.home {
+  --home-bg: var(--background-color, #0c0c13);
+  --home-surface: var(--surface-color, #14131f);
+  --home-surface-alt: #1b1929;
+  --home-border: var(--border-color, #282538);
+  --home-border-hover: color-mix(
+    in srgb,
+    var(--home-accent) 45%,
+    var(--home-border)
+  );
+  --home-text: var(--text-color, #f5f3ff);
+  --home-muted: var(--muted-text-color, #9c96ad);
+  --home-accent: var(--primary-color, #a78bfa);
+  --home-accent-bright: #c4b5fd;
+  --container-max: 1120px;
+
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--home-bg);
+  color: var(--home-text);
+  font-family:
+    "Geist",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.home,
+.home *,
+.home *::before,
+.home *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* ---------------- Header ---------------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 0 clamp(16px, 4vw, 32px);
+  border-bottom: 1px solid var(--home-border);
+  background: color-mix(in srgb, var(--home-bg) 80%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--home-text);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 28px);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+  flex-shrink: 0;
+}
+
+.nav a,
+.loginLink {
+  color: var(--home-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.nav a:hover,
+.loginLink:hover {
+  color: var(--home-text);
+}
+
+/* ---------------- Hero ---------------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(64px, 11vw, 120px) clamp(16px, 4vw, 32px)
+    clamp(56px, 9vw, 96px);
+  border-bottom: 1px solid var(--home-border);
+  background:
+    radial-gradient(
+      ellipse 75% 60% at 50% 0%,
+      color-mix(in srgb, var(--home-accent) 22%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    40px 40px,
+    40px 40px;
+  background-position: center top;
+}
+
+.heroCenter {
+  max-width: 820px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  margin-bottom: 24px;
+  border-radius: 999px;
+  border: 1px solid
+    color-mix(in srgb, var(--home-accent) 30%, var(--home-border));
+  background: color-mix(in srgb, var(--home-surface) 88%, transparent);
+  color: var(--home-accent-bright);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.heroCenter h1 {
+  font-size: clamp(2.25rem, 6vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+
+.heroCenter h1 span {
+  background: linear-gradient(
+    135deg,
+    #ffffff 15%,
+    var(--home-accent-bright) 55%,
+    var(--home-accent) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heroSub {
+  max-width: 580px;
+  margin: 0 auto 36px;
+  color: var(--home-muted);
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.65;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* ---------------- Bento / Capabilities ---------------- */
+.bentoSection {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: clamp(56px, 8vw, 96px) clamp(16px, 4vw, 32px);
+}
+
+.sectionTop {
+  margin-bottom: clamp(28px, 4vw, 40px);
+}
+
+.kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--home-accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.sectionTop h2,
+.ctaBanner h2 {
+  font-size: clamp(24px, 3.5vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.5vw, 24px);
+}
+
+.bentoCard {
+  position: relative;
+  padding: clamp(22px, 3vw, 28px);
+  border-radius: 14px;
+  border: 1px solid var(--home-border);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--home-surface-alt) 50%, var(--home-surface)),
+    var(--home-surface)
+  );
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bentoCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--home-border-hover);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+}
+
+.cardIcon {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid
+    color-mix(in srgb, var(--home-accent) 22%, var(--home-border));
+  background: var(--home-surface-alt);
+  color: var(--home-accent-bright);
+  margin-bottom: 18px;
+}
+
+.bentoCard h3 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.bentoCard p,
+.ctaBanner p {
+  color: var(--home-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+/* ---------------- Open Source CTA Banner ---------------- */
+.ctaBanner {
+  width: calc(100% - clamp(32px, 8vw, 64px));
+  max-width: calc(var(--container-max) - clamp(32px, 8vw, 64px));
+  margin: 0 auto clamp(56px, 8vw, 96px);
+  padding: clamp(28px, 4vw, 44px);
+  border-radius: 16px;
+  border: 1px solid var(--home-border);
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--home-accent) 12%, transparent),
+      transparent 60%
+    ),
+    var(--home-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.ctaBanner p {
+  max-width: 520px;
+  margin-top: 8px;
+}
+
+.ctaLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------------- Footer ---------------- */
+.footer {
+  margin-top: auto;
+  width: 100%;
+  padding: 24px clamp(16px, 4vw, 32px);
+  border-top: 1px solid var(--home-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  color: var(--home-muted);
+  font-size: 13px;
+}
+
+.footerStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--home-accent-bright);
+  font-weight: 500;
+}
+
+/* ---------------- Responsive Breakpoints ---------------- */
+@media (max-width: 900px) {
+  .bentoGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .nav {
+    display: none;
+  }
+
+  .bentoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heroActions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 340px;
+    margin-inline: auto;
+  }
+
+  .heroActions > * {
+    width: 100%;
+  }
+
+  .ctaLinks {
+    width: 100%;
+  }
+
+  .ctaLinks > * {
+    flex: 1 1 200px;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

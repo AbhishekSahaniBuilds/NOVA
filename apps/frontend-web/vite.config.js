@@ -13,4 +13,7 @@ export default defineConfig({
       allow: [novaRoot],
     },
   },
+  define: {
+    "process.env": {},
+  },
 });

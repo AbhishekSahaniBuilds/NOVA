@@ -1,10 +1,35 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 
 from app.api.v1.dependencies.authentication import get_current_user
 from app.api.v1.schemas import auth
 from app.services import auth_service
 
 router = APIRouter()
+
+REFRESH_COOKIE_NAME = "user_session"
+REFRESH_COOKIE_PATH = "/api/v1/auth"
+COOKIE_SECURE = False
+
+
+def set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        key=REFRESH_COOKIE_NAME,
+        value=refresh_token,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="lax",
+        path=REFRESH_COOKIE_PATH,
+    )
+
+
+def clear_refresh_cookie(response: Response) -> None:
+    response.delete_cookie(
+        key=REFRESH_COOKIE_NAME,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="lax",
+        path=REFRESH_COOKIE_PATH,
+    )
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
@@ -58,6 +83,7 @@ async def register_user(
 @router.post("/login", status_code=status.HTTP_200_OK)
 async def login_user(
     request: Request,
+    response: Response,
     body: auth.LoginUserSchema,
 ):
     database = getattr(request.app.state, "mongodb_database", None)
@@ -68,13 +94,13 @@ async def login_user(
             detail="Database service is unavailable",
         )
 
-    response = await auth_service.login_user(
+    result = await auth_service.login_user(
         database=database,
         user_raw_data=body,
     )
 
-    if not response.get("success"):
-        error = response.get("error", "Login failed")
+    if not result.get("success"):
+        error = result.get("error", "Login failed")
 
         if error == "Invalid username or password":
             raise HTTPException(
@@ -97,19 +123,38 @@ async def login_user(
             detail=error,
         )
 
+    tokens = result["tokens"]
+
+    set_refresh_cookie(
+        response=response,
+        refresh_token=tokens["refresh_token"],
+    )
+
     return {
         "success": True,
-        "user_id": str(response["user_id"]),
-        "tokens": response["tokens"],
-        "message": response["message"],
+        "user_id": str(result["user_id"]),
+        "tokens": {
+            "access_token": tokens["access_token"],
+        },
+        "message": result["message"],
     }
 
 
 @router.post("/refresh", status_code=status.HTTP_200_OK)
 async def refresh_access_token(
     request: Request,
-    body: auth.RefreshTokenSchema,
+    response: Response,
+    refresh_token: str | None = Cookie(
+        default=None,
+        alias=REFRESH_COOKIE_NAME,
+    ),
 ):
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token is missing",
+        )
+
     database = getattr(request.app.state, "mongodb_database", None)
 
     if database is None:
@@ -118,13 +163,13 @@ async def refresh_access_token(
             detail="Database service is unavailable",
         )
 
-    response = await auth_service.refresh_access_token(
+    result = await auth_service.refresh_access_token(
         database=database,
-        refresh_token=body.refresh_token,
+        refresh_token=refresh_token,
     )
 
-    if not response.get("success"):
-        error = response.get("error", "Token refresh failed")
+    if not result.get("success"):
+        error = result.get("error", "Token refresh failed")
 
         if error in {
             "Token has expired",
@@ -139,9 +184,7 @@ async def refresh_access_token(
                 detail=error,
             )
 
-        if error in {
-            "Failed to retrieve user",
-        }:
+        if error == "Failed to retrieve user":
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Database operation failed",
@@ -152,16 +195,27 @@ async def refresh_access_token(
             detail=error,
         )
 
+    tokens = result["tokens"]
+
+    if tokens.get("refresh_token"):
+        set_refresh_cookie(
+            response=response,
+            refresh_token=tokens["refresh_token"],
+        )
+
     return {
         "success": True,
-        "tokens": response["tokens"],
-        "message": response["message"],
+        "tokens": {
+            "access_token": tokens["access_token"],
+        },
+        "message": result["message"],
     }
 
 
 @router.post("/logout", status_code=status.HTTP_200_OK)
 async def logout_user(
     request: Request,
+    response: Response,
     current_user: dict = Depends(get_current_user),
 ):
     database = getattr(request.app.state, "mongodb_database", None)
@@ -172,18 +226,20 @@ async def logout_user(
             detail="Database service is unavailable",
         )
 
-    response = await auth_service.logout_user(
+    result = await auth_service.logout_user(
         database=database,
         user_id=current_user["_id"],
     )
 
-    if not response.get("success"):
+    if not result.get("success"):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=response.get("error", "Logout failed"),
+            detail=result.get("error", "Logout failed"),
         )
+
+    clear_refresh_cookie(response)
 
     return {
         "success": True,
-        "message": response["message"],
+        "message": result["message"],
     }

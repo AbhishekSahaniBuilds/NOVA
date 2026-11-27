@@ -130,7 +130,7 @@ async def update_user(
         return {
             "provider": "mongodb",
             "success": True,
-            "user": str(user),
+            "user": user,
         }
 
     except DuplicateKeyError:

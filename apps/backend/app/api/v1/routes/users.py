@@ -23,7 +23,7 @@ async def get_user(
 
 
 @router.patch("/me")
-async def get_user(
+async def update_user(
     request: Request,
     body: user_schema.UpdateUserSchema,
     current_user: dict = Depends(get_current_user),
@@ -40,7 +40,7 @@ async def get_user(
 
 
 @router.delete("/me")
-async def get_user(
+async def delete_user(
     request: Request,
     current_user: dict = Depends(get_current_user),
 ):

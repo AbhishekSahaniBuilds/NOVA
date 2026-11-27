@@ -4,6 +4,15 @@ from app.core.security import hash_password, verify_password
 from app.database import conversation_operations, message_operations, user_operations
 
 
+def public_user(user):
+    return {
+        "id": str(user["_id"]),
+        "username": user["username"],
+        "created_at": user["created_at"].isoformat(),
+        "updated_at": user["updated_at"].isoformat(),
+    }
+
+
 async def update_user_profile(database, current_user, update_data):
     changes = {}
     password_changed = False
@@ -73,12 +82,20 @@ async def update_user_profile(database, current_user, update_data):
 
     changes["updated_at"] = datetime.now(timezone.utc)
 
-    return await user_operations.update_user(
+    result = await user_operations.update_user(
         database=database,
         user_id=current_user["_id"],
         update_data=changes,
         revoke_sessions=password_changed,
     )
+
+    if not result.get("success"):
+        return result
+
+    return {
+        "success": True,
+        "user": public_user(result["user"]),
+    }
 
 
 async def delete_user_profile(database, user):
