@@ -1,14 +1,25 @@
-import { API_URL } from "./config";
+import { API_URL } from "./config.js";
+
+export class APIError extends Error {
+  constructor(message, status, data) {
+    super(message);
+    this.name = "APIError";
+    this.status = status;
+    this.data = data;
+  }
+}
 
 export async function apiRequest(endpoint, options = {}) {
   const normalizedEndpoint = endpoint.startsWith("/")
     ? endpoint
     : `/${endpoint}`;
 
+  const url = `${API_URL}${normalizedEndpoint}`;
+
   let response;
 
   try {
-    response = await fetch(`${API_URL}${normalizedEndpoint}`, {
+    response = await fetch(url, {
       ...options,
       headers: {
         Accept: "application/json",
@@ -17,7 +28,7 @@ export async function apiRequest(endpoint, options = {}) {
     });
   } catch (error) {
     throw new Error(
-      `Unable to connect to NOVA backend. URL: ${API_URL}${normalizedEndpoint}. ${error.message}`,
+      `Unable to connect to NOVA backend. URL: ${url}. ${error.message}`,
       { cause: error },
     );
   }
@@ -36,9 +47,10 @@ export async function apiRequest(endpoint, options = {}) {
     const detail =
       data?.detail || data?.message || data || `HTTP ${response.status}`;
 
-    throw new Error(
-      typeof detail === "string" ? detail : JSON.stringify(detail, null, 2),
-    );
+    const message =
+      typeof detail === "string" ? detail : JSON.stringify(detail, null, 2);
+
+    throw new APIError(message, response.status, data);
   }
 
   return data;

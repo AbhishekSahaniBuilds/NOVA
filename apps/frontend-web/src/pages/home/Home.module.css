@@ -20,12 +20,8 @@
   flex-direction: column;
   background: var(--home-bg);
   color: var(--home-text);
-  font-family:
-    "Geist",
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: inherit;
+
   overflow-x: clip;
 }
 
@@ -37,6 +33,10 @@
   margin: 0;
 }
 
+.home :is(h1, h2, h3, p, a, span, div) {
+  overflow-wrap: anywhere;
+}
+
 /* ---------------- Header ---------------- */
 .header {
   position: sticky;
@@ -46,11 +46,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
-  padding: 0 clamp(16px, 4vw, 32px);
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px clamp(14px, 4vw, 32px);
   border-bottom: 1px solid var(--home-border);
-  background: color-mix(in srgb, var(--home-bg) 80%, transparent);
+  background: color-mix(in srgb, var(--home-bg) 84%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -59,11 +59,13 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   color: var(--home-text);
-  font-size: 18px;
+  font-size: clamp(15px, 2vw, 18px);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-decoration: none;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
@@ -71,32 +73,40 @@
   width: 26px;
   height: 26px;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 3vw, 28px);
+  flex-wrap: wrap;
+  gap: clamp(14px, 2.5vw, 28px);
+  min-width: 0;
 }
 
 .headerActions {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 2vw, 20px);
+  gap: clamp(10px, 2vw, 20px);
   flex-shrink: 0;
 }
 
 .nav a,
 .loginLink {
+  display: inline-flex;
+  align-items: center;
   color: var(--home-muted);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 0.18s ease;
 }
 
 .nav a:hover,
-.loginLink:hover {
+.loginLink:hover,
+.nav a:focus-visible,
+.loginLink:focus-visible {
   color: var(--home-text);
 }
 
@@ -104,8 +114,8 @@
 .hero {
   position: relative;
   isolation: isolate;
-  padding: clamp(64px, 11vw, 120px) clamp(16px, 4vw, 32px)
-    clamp(56px, 9vw, 96px);
+  padding: clamp(52px, 10vw, 120px) clamp(16px, 4vw, 32px)
+    clamp(48px, 8.5vw, 96px);
   border-bottom: 1px solid var(--home-border);
   background:
     radial-gradient(
@@ -131,9 +141,12 @@
 .pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 7px;
+  max-width: 100%;
   padding: 6px 14px;
-  margin-bottom: 24px;
+  margin-bottom: clamp(18px, 3vw, 24px);
   border-radius: 999px;
   border: 1px solid
     color-mix(in srgb, var(--home-accent) 30%, var(--home-border));
@@ -141,16 +154,17 @@
   color: var(--home-accent-bright);
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.4;
   letter-spacing: 0.02em;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
 }
 
 .heroCenter h1 {
-  font-size: clamp(2.25rem, 6vw, 4.25rem);
+  font-size: clamp(2rem, 6.2vw, 4.25rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
-  margin-bottom: 20px;
+  margin-bottom: clamp(16px, 2.5vw, 20px);
 }
 
 .heroCenter h1 span {
@@ -167,7 +181,7 @@
 
 .heroSub {
   max-width: 580px;
-  margin: 0 auto 36px;
+  margin: 0 auto clamp(26px, 4vw, 36px);
   color: var(--home-muted);
   font-size: clamp(15px, 2vw, 18px);
   line-height: 1.65;
@@ -178,7 +192,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px 14px;
 }
 
 /* ---------------- Bento / Capabilities ---------------- */
@@ -186,11 +200,11 @@
   width: 100%;
   max-width: var(--container-max);
   margin-inline: auto;
-  padding: clamp(56px, 8vw, 96px) clamp(16px, 4vw, 32px);
+  padding: clamp(48px, 8vw, 96px) clamp(16px, 4vw, 32px);
 }
 
 .sectionTop {
-  margin-bottom: clamp(28px, 4vw, 40px);
+  margin-bottom: clamp(24px, 4vw, 40px);
 }
 
 .kicker {
@@ -205,7 +219,7 @@
 
 .sectionTop h2,
 .ctaBanner h2 {
-  font-size: clamp(24px, 3.5vw, 32px);
+  font-size: clamp(22px, 3.5vw, 32px);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -213,13 +227,14 @@
 
 .bentoGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(16px, 2.5vw, 24px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.5vw, 24px);
 }
 
 .bentoCard {
   position: relative;
-  padding: clamp(22px, 3vw, 28px);
+  min-width: 0;
+  padding: clamp(20px, 3vw, 28px);
   border-radius: 14px;
   border: 1px solid var(--home-border);
   background: linear-gradient(
@@ -233,10 +248,12 @@
     box-shadow 0.2s ease;
 }
 
-.bentoCard:hover {
-  transform: translateY(-2px);
-  border-color: var(--home-border-hover);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+@media (hover: hover) {
+  .bentoCard:hover {
+    transform: translateY(-2px);
+    border-color: var(--home-border-hover);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+  }
 }
 
 .cardIcon {
@@ -250,11 +267,11 @@
     color-mix(in srgb, var(--home-accent) 22%, var(--home-border));
   background: var(--home-surface-alt);
   color: var(--home-accent-bright);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .bentoCard h3 {
-  font-size: 18px;
+  font-size: clamp(16.5px, 1.8vw, 18px);
   font-weight: 600;
   letter-spacing: -0.01em;
   margin-bottom: 8px;
@@ -263,16 +280,18 @@
 .bentoCard p,
 .ctaBanner p {
   color: var(--home-muted);
-  font-size: 14.5px;
+  font-size: clamp(14px, 1.5vw, 14.5px);
   line-height: 1.65;
 }
 
 /* ---------------- Open Source CTA Banner ---------------- */
 .ctaBanner {
-  width: calc(100% - clamp(32px, 8vw, 64px));
-  max-width: calc(var(--container-max) - clamp(32px, 8vw, 64px));
-  margin: 0 auto clamp(56px, 8vw, 96px);
-  padding: clamp(28px, 4vw, 44px);
+  width: min(
+    100% - clamp(32px, 8vw, 64px),
+    calc(var(--container-max) - clamp(32px, 8vw, 64px))
+  );
+  margin: 0 auto clamp(48px, 8vw, 96px);
+  padding: clamp(22px, 4vw, 44px);
   border-radius: 16px;
   border: 1px solid var(--home-border);
   background:
@@ -286,7 +305,12 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: clamp(20px, 3vw, 28px);
+}
+
+.ctaBanner > div:first-child {
+  min-width: 0;
+  flex: 1 1 320px;
 }
 
 .ctaBanner p {
@@ -305,7 +329,7 @@
 .footer {
   margin-top: auto;
   width: 100%;
-  padding: 24px clamp(16px, 4vw, 32px);
+  padding: 20px clamp(14px, 4vw, 32px);
   border-top: 1px solid var(--home-border);
   display: flex;
   flex-wrap: wrap;
@@ -322,12 +346,13 @@
   gap: 6px;
   color: var(--home-accent-bright);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 /* ---------------- Responsive Breakpoints ---------------- */
 @media (max-width: 900px) {
   .bentoGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -337,18 +362,34 @@
   }
 
   .bentoGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    background-size:
+      100% 100%,
+      28px 28px,
+      28px 28px;
   }
 
   .heroActions {
     flex-direction: column;
+    align-items: stretch;
     width: 100%;
-    max-width: 340px;
+    max-width: 360px;
     margin-inline: auto;
   }
 
   .heroActions > * {
     width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .ctaBanner {
+    width: calc(100% - 32px);
+    margin-inline: 16px;
+    border-radius: 14px;
   }
 
   .ctaLinks {
@@ -356,11 +397,50 @@
   }
 
   .ctaLinks > * {
-    flex: 1 1 200px;
+    flex: 1 1 160px;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .loginLink {
+    min-height: 40px;
+    padding-inline: 4px;
   }
 
   .footer {
     flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    gap: 7px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+  }
+
+  .logo {
+    width: 22px;
+    height: 22px;
+  }
+
+  .headerActions {
+    gap: 8px;
+  }
+
+  .nav a,
+  .loginLink {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .home *::before,
+  .home *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

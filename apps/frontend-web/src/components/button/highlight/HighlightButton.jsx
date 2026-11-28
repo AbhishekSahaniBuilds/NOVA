@@ -7,6 +7,7 @@ export default function HighlightButton({
   children,
   size = "md",
   className = "",
+  type = "button",
   ...rest
 }) {
   const combinedClassName =
@@ -29,7 +30,7 @@ export default function HighlightButton({
   }
 
   return (
-    <button type="button" className={combinedClassName} {...rest}>
+    <button type={type} className={combinedClassName} {...rest}>
       {children}
     </button>
   );

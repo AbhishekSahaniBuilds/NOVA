@@ -1,23 +1,35 @@
+import { ArrowUpRight, Sparkles } from "lucide-react";
+import novaIcon from "../../../../../../../../packages/brand-assets/icons/web/generated/32x32.png";
 import styles from "./WelcomeWidget.module.css";
 
-function WelcomeWidget({ username }) {
+export default function WelcomeWidget({ username = "" }) {
   return (
-    <section className={styles.welcome} aria-labelledby="welcome-title">
+    <section className={styles.card}>
       <div className={styles.content}>
-        <span className={styles.eyebrow}>YOUR WORKSPACE</span>
-
-        <h1 className={styles.welcomeText} id="welcome-title">
-          Welcome back, <span>{username}.</span>
+        <div className={styles.label}>
+          <Sparkles size={15} />
+          <span>NOVA WORKSPACE</span>
+        </div>
+        <h1>
+          {username
+            ? `Good to have you here, ${username}.`
+            : "Your workspace, connected."}
         </h1>
-
-        <p className={styles.description}>
-          Your workspace is ready. What would you like to work on today?
+        <p>
+          Your tools, conversations, and workflows come together here. Pick up
+          where you left off or start something new.
         </p>
+        <a className={styles.link} href="/chat">
+          Pick a conversation <ArrowUpRight size={16} />
+        </a>
       </div>
-
-      <div className={styles.accent} aria-hidden="true" />
+      <div className={styles.visual} aria-hidden="true">
+        <div className={styles.orbitOuter} />
+        <div className={styles.orbitInner} />
+        <div className={styles.core}>
+          <img className={styles.logo} src={novaIcon} alt="NOVA" />
+        </div>
+      </div>
     </section>
   );
 }
-
-export default WelcomeWidget;

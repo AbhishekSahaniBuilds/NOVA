@@ -47,8 +47,8 @@ export default function Home() {
 
         <nav className={styles.nav} aria-label="Primary">
           <Link to="/download">Download</Link>
-          <Link to="/about">About</Link>
-          <Link to="/download">Download</Link>
+          <a href="#about">About</a>
+          <a href="#capabilities">Capabilities</a>
         </nav>
 
         <div className={styles.headerActions}>
@@ -76,12 +76,12 @@ export default function Home() {
             </h1>
 
             <p className={styles.heroSub}>
-              An intelligent assistant designed to help you think, connect, and
-              get things done across your digital world
+              NOVA is an intelligent assistant designed to help you think,
+              connect, and get things done across your digital world
             </p>
 
             <div className={styles.heroActions}>
-              <HighlightButton to="/register" size="md">
+              <HighlightButton to="/dashboard" size="md">
                 Launch Web Workspace <ArrowRight size={17} />
               </HighlightButton>
 
@@ -107,7 +107,6 @@ export default function Home() {
                 <div className={styles.cardIcon}>
                   <Icon size={20} />
                 </div>
-
                 <h3>{title}</h3>
                 <p>{description}</p>
               </article>
@@ -139,7 +138,7 @@ export default function Home() {
             </FadeButton>
 
             <FadeButton
-              href="https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA"
+              href="https://abhisheksahaniabuilds.github.io/Doc-Stack/projects/NOVA"
               target="_blank"
               rel="noreferrer"
             >

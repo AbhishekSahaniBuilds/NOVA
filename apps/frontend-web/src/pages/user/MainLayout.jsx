@@ -6,12 +6,15 @@ import {
   Settings,
   SlidersHorizontal,
   UserRound,
+  X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import novaIcon from "../../../../../packages/brand-assets/icons/web/generated/32x32.png";
 import styles from "./MainLayout.module.css";
+
+const MOBILE_QUERY = "(max-width: 768px)";
 
 const navigation = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
@@ -23,17 +26,62 @@ const pageTitles = {
   "/": "Dashboard",
   "/dashboard": "Dashboard",
   "/chat": "Chat",
+  "/conversation": "Conversation",
   "/control": "Control",
   "/settings": "Settings",
 };
 
 function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia(MOBILE_QUERY).matches
+      : false,
+  );
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+    const handleChange = (event) => {
+      setIsMobile(event.matches);
+      if (!event.matches) {
+        setMobileOpen(false);
+      }
+    };
+
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
+
   const toggleSidebar = () => {
+    if (isMobile) {
+      setMobileOpen((previous) => !previous);
+      return;
+    }
     setCollapsed((previous) => !previous);
   };
+
+  const isSidebarOpen = isMobile ? mobileOpen : !collapsed;
+  const isDesktopCollapsed = !isMobile && collapsed;
 
   const getLinkClass = (isActive, extraClass = "") =>
     [styles.navLink, extraClass, isActive ? styles.active : ""]
@@ -56,16 +104,32 @@ function MainLayout() {
   return (
     <div className={styles.appLayout}>
       <aside
-        className={[styles.sidebar, collapsed ? styles.collapsed : ""]
+        className={[
+          styles.sidebar,
+          isDesktopCollapsed ? styles.collapsed : "",
+          mobileOpen ? styles.mobileOpen : "",
+        ]
           .filter(Boolean)
           .join(" ")}
         aria-label="Main sidebar"
+        aria-hidden={isMobile ? !mobileOpen : undefined}
       >
         <div className={styles.brandHeader}>
           <div className={styles.brand}>
             <img className={styles.logo} src={novaIcon} alt="NOVA" />
             <span className={styles.brandName}>NOVA</span>
           </div>
+
+          {isMobile && (
+            <button
+              type="button"
+              className={styles.mobileClose}
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close sidebar"
+            >
+              <X size={18} strokeWidth={1.8} />
+            </button>
+          )}
         </div>
 
         <div className={styles.content}>
@@ -81,7 +145,7 @@ function MainLayout() {
                   key={path}
                   to={path}
                   end={path === "/dashboard"}
-                  title={collapsed ? label : undefined}
+                  title={isDesktopCollapsed ? label : undefined}
                   className={({ isActive }) => getLinkClass(isActive)}
                 >
                   <Icon size={19} strokeWidth={1.8} />
@@ -95,7 +159,7 @@ function MainLayout() {
         <footer className={styles.footer}>
           <NavLink
             to="/settings"
-            title={collapsed ? "Settings" : undefined}
+            title={isDesktopCollapsed ? "Settings" : undefined}
             className={({ isActive }) =>
               getLinkClass(isActive, styles.settingsLink)
             }
@@ -121,6 +185,16 @@ function MainLayout() {
         </footer>
       </aside>
 
+      {isMobile && (
+        <div
+          className={[styles.sidebarBackdrop, mobileOpen ? styles.visible : ""]
+            .filter(Boolean)
+            .join(" ")}
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <div className={styles.mainArea}>
         <header className={styles.header}>
           <div className={styles.left}>
@@ -128,14 +202,14 @@ function MainLayout() {
               type="button"
               className={styles.sidebarToggle}
               onClick={toggleSidebar}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              aria-expanded={!collapsed}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
+              aria-expanded={isSidebarOpen}
+              title={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
             >
-              {collapsed ? (
-                <PanelLeftOpen size={19} strokeWidth={1.8} />
-              ) : (
+              {isSidebarOpen ? (
                 <PanelLeftClose size={19} strokeWidth={1.8} />
+              ) : (
+                <PanelLeftOpen size={19} strokeWidth={1.8} />
               )}
             </button>
 
