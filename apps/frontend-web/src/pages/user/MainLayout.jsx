@@ -1,10 +1,10 @@
 import {
   LayoutDashboard,
   MessageSquare,
+  MessagesSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  SlidersHorizontal,
   UserRound,
   X,
 } from "lucide-react";
@@ -19,17 +19,36 @@ const MOBILE_QUERY = "(max-width: 768px)";
 const navigation = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { label: "Chat", path: "/chat", icon: MessageSquare },
-  { label: "Control", path: "/control", icon: SlidersHorizontal },
+  { label: "Conversations", path: "/conversations", icon: MessagesSquare },
 ];
 
 const pageTitles = {
   "/": "Dashboard",
   "/dashboard": "Dashboard",
   "/chat": "Chat",
-  "/conversation": "Conversation",
+  "/conversations": "Conversations",
   "/control": "Control",
   "/settings": "Settings",
 };
+
+function getPageTitle(normalizedPath) {
+  if (pageTitles[normalizedPath]) {
+    return pageTitles[normalizedPath];
+  }
+
+  if (normalizedPath.startsWith("/chat/")) {
+    return "Chat";
+  }
+
+  return (
+    normalizedPath
+      .split("/")
+      .filter(Boolean)
+      .at(-1)
+      ?.replace(/-/g, " ")
+      .replace(/\b\w/g, (character) => character.toUpperCase()) || "Dashboard"
+  );
+}
 
 function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -91,15 +110,7 @@ function MainLayout() {
   const normalizedPath =
     pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 
-  const title =
-    pageTitles[normalizedPath] ||
-    normalizedPath
-      .split("/")
-      .filter(Boolean)
-      .at(-1)
-      ?.replace(/-/g, " ")
-      .replace(/\b\w/g, (character) => character.toUpperCase()) ||
-    "Dashboard";
+  const title = getPageTitle(normalizedPath);
 
   return (
     <div className={styles.appLayout}>

@@ -25,10 +25,6 @@ function getToken(response) {
   );
 }
 
-function getData(response) {
-  return response?.data ?? response;
-}
-
 function clearSession() {
   accessToken = null;
   currentUser = null;
@@ -36,6 +32,10 @@ function clearSession() {
 
 export function getAccessToken() {
   return accessToken;
+}
+
+export function getCachedUser() {
+  return currentUser;
 }
 
 export async function refreshSession() {
@@ -64,42 +64,33 @@ export async function getCurrentUser() {
   }
 
   const response = await getMe(accessToken);
-  currentUser = response?.user ?? response?.data?.user ?? null;
+  const user = response?.user ?? response?.data?.user ?? null;
 
-  if (!currentUser) {
+  if (!user) {
     throw new Error("User data is missing from the API response");
   }
 
+  currentUser = user;
   return currentUser;
 }
 
 export async function checkSession() {
-  if (!accessToken) {
-    try {
+  try {
+    if (!accessToken) {
       await refreshSession();
+    }
+
+    try {
+      return await getCurrentUser();
     } catch (error) {
-      clearSession();
-
-      if (getStatus(error) === 401) {
-        return null;
+      if (getStatus(error) !== 401) {
+        throw error;
       }
-
-      throw error;
     }
-  }
 
-  try {
-    return await getCurrentUser();
-  } catch (error) {
-    if (getStatus(error) !== 401) {
-      throw error;
-    }
-  }
-
-  clearSession();
-
-  try {
+    clearSession();
     await refreshSession();
+
     return await getCurrentUser();
   } catch (error) {
     clearSession();
@@ -138,8 +129,14 @@ export async function register(username, password) {
 
 export async function logout() {
   try {
-    if (accessToken) {
-      await logoutUser(accessToken);
+    if (!accessToken) {
+      await refreshSession();
+    }
+
+    await logoutUser(accessToken);
+  } catch (error) {
+    if (getStatus(error) !== 401) {
+      throw error;
     }
   } finally {
     clearSession();

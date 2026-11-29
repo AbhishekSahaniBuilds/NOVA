@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import styles from "./Chat.module.css";
 
+import { useParams } from "react-router-dom";
+
 const possibleWelcomeTexts = [
   "Ready when you are.",
   "The possibilities are yours.",
@@ -20,6 +22,7 @@ const possibleWelcomeTexts = [
 ];
 
 function Chat() {
+  const { conversation_id } = useParams();
   const [welcomeText] = useState(
     () =>
       possibleWelcomeTexts[
@@ -35,6 +38,7 @@ function Chat() {
         <span className={styles.eyebrow}>NOVA · CHAT</span>
         <h1 className={styles.title}>{welcomeText}</h1>
         <p className={styles.description}>Your digital workspace.</p>
+        <p>Conversation ID: {conversation_id}</p>
       </div>
 
       <div className={styles.composer}>
@@ -43,7 +47,7 @@ function Chat() {
           className={styles.messageInput}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          placeholder="Message NOVA..."
+          placeholder="Message NOVA"
         />
       </div>
     </section>

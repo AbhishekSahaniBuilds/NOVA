@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { getCurrentUser } from "../../../../services/authService.js";
+import { getCachedUser } from "../../../../services/authService.js";
 import styles from "./Dashboard.module.css";
 import DownloadWidget from "./widgets/DownloadWidget";
 import QuickActionsWidget from "./widgets/QuickActionsWidget";
@@ -7,37 +6,13 @@ import WelcomeWidget from "./widgets/WelcomeWidget";
 import WorkspaceWidget from "./widgets/WorkspaceWidget";
 
 export default function Dashboard() {
-  const [username, setUsername] = useState("");
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadUser() {
-      try {
-        const user = await getCurrentUser();
-
-        if (active) {
-          setUsername(user?.username || "");
-        }
-      } catch {
-        if (active) {
-          setUsername("");
-        }
-      }
-    }
-
-    loadUser();
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  const user = getCachedUser();
 
   return (
     <main className={styles.dashboard}>
       <section className={styles.widgetGrid}>
         <div className={styles.welcome}>
-          <WelcomeWidget username={username} />
+          <WelcomeWidget username={user?.username ?? ""} />
         </div>
 
         <div className={styles.quickActions}>

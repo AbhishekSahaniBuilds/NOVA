@@ -1,5 +1,6 @@
 import MainLayout from "../MainLayout.jsx";
 import Chat from "../pages/chat/Chat.jsx";
+import Conversations from "../pages/conversations/Conversations.jsx";
 import Dashboard from "../pages/dashboard/Dashboard.jsx";
 
 const userRoutes = [
@@ -11,8 +12,12 @@ const userRoutes = [
         element: <Dashboard />,
       },
       {
-        path: "chat",
+        path: "chat/:conversation_id",
         element: <Chat />,
+      },
+      {
+        path: "conversations",
+        element: <Conversations />,
       },
     ],
   },

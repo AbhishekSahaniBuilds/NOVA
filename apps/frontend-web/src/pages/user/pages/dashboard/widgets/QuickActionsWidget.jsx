@@ -12,7 +12,7 @@ const actions = [
   {
     label: "Conversation History",
     description: "Resume a previous session",
-    path: "/conversation",
+    path: "/conversations",
     icon: History,
   },
   {

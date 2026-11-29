@@ -19,7 +19,7 @@ const destinations = [
   {
     label: "Conversations",
     description: "Continue working with old Chats",
-    path: "/conversation",
+    path: "/conversations",
     icon: Database,
   },
   {

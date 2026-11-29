@@ -2,21 +2,23 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 
 from app.api.v1.dependencies.authentication import get_current_user
 from app.api.v1.schemas import auth
+from app.core.config import settings
 from app.services import auth_service
 
 router = APIRouter()
 
+
 REFRESH_COOKIE_NAME = "user_session"
 REFRESH_COOKIE_PATH = "/api/v1/auth"
-COOKIE_SECURE = False
 
 
 def set_refresh_cookie(response: Response, refresh_token: str) -> None:
     response.set_cookie(
         key=REFRESH_COOKIE_NAME,
         value=refresh_token,
+        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
         httponly=True,
-        secure=COOKIE_SECURE,
+        secure=False,
         samesite="lax",
         path=REFRESH_COOKIE_PATH,
     )
@@ -25,10 +27,10 @@ def set_refresh_cookie(response: Response, refresh_token: str) -> None:
 def clear_refresh_cookie(response: Response) -> None:
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
-        httponly=True,
-        secure=COOKIE_SECURE,
-        samesite="lax",
         path=REFRESH_COOKIE_PATH,
+        httponly=True,
+        secure=False,
+        samesite="lax",
     )
 
 
