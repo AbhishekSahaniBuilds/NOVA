@@ -13,23 +13,6 @@ function getHeaders(accessToken) {
   };
 }
 
-export function getUserTimezone() {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
-
-export function formatLocalDateTime(timestamp) {
-  if (!timestamp) return "";
-
-  const date = new Date(timestamp);
-
-  if (Number.isNaN(date.getTime())) return "";
-
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
-
 export async function createConversation(
   accessToken,
   title = "New conversation",

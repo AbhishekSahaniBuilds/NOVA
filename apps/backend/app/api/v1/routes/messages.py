@@ -151,6 +151,18 @@ async def update_message(
 ):
     database = get_database(request)
 
+    result = await message_service.get_message(
+        database=database,
+        current_user=current_user,
+        conversation_id=conversation_id,
+        message_id=message_id,
+    )
+    if (dict(result.get("message"))).get("role") == "assistant":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Can't modify assistant's message",
+        )
+
     update_data = body.model_dump(exclude_unset=True)
 
     if not update_data:
@@ -184,6 +196,18 @@ async def delete_message(
     current_user: dict = Depends(get_current_user),
 ):
     database = get_database(request)
+
+    result = await message_service.get_message(
+        database=database,
+        current_user=current_user,
+        conversation_id=conversation_id,
+        message_id=message_id,
+    )
+    if (dict(result.get("message"))).get("role") == "assistant":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Can't delete assistant's message",
+        )
 
     result = await message_service.delete_message(
         database=database,

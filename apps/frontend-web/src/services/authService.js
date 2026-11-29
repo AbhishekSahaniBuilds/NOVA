@@ -146,3 +146,7 @@ export async function logout() {
 export async function isAuthenticated() {
   return Boolean(await checkSession());
 }
+export function invalidateSession() {
+  clearSession();
+  window.dispatchEvent(new Event("nova:session-expired"));
+}
