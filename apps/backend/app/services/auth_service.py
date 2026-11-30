@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from bson import ObjectId
 
+from app.api.v1.schemas.auth import LoginUserSchema, RegisterUserSchema
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -9,10 +10,10 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.database import models, user_operations
+from app.database import models, user_context_operations, user_operations
 
 
-async def register_user(database, user_raw_data: models.RawUserDatabaseModel):
+async def register_user(database, user_raw_data: RegisterUserSchema):
     existing_user = await user_operations.get_user_by_username(
         database=database,
         username=user_raw_data.username,
@@ -55,6 +56,15 @@ async def register_user(database, user_raw_data: models.RawUserDatabaseModel):
     if not response.get("success"):
         return response
 
+    context_data = models.UserContextDatabaseModel(
+        user_id=response["user_id"],
+    )
+
+    await user_context_operations.create_user_context(
+        database=database,
+        context=context_data,
+    )
+
     return {
         "provider": "mongodb",
         "success": True,
@@ -63,7 +73,7 @@ async def register_user(database, user_raw_data: models.RawUserDatabaseModel):
     }
 
 
-async def login_user(database, user_raw_data: models.RawUserDatabaseModel):
+async def login_user(database, user_raw_data: LoginUserSchema):
     user_response = await user_operations.get_user_by_username(
         database=database,
         username=user_raw_data.username,

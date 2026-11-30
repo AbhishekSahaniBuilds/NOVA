@@ -15,7 +15,7 @@ export async function chat({ token, conversation_id, content }) {
   }
 
   const send = (accessToken) =>
-    apiRequest("/chat", {
+    apiRequest("/chat/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

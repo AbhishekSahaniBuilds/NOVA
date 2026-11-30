@@ -1,11 +1,12 @@
-from app.prompts.master_prompt import MASTER_PROMPT
+from collections.abc import Mapping
+from typing import Any
+
+from app.prompts.master_prompt import build_master_prompt
 
 CHAT_INSTRUCTIONS = """
-SYSTEM ROLE:
-- You are the MainAI of NOVA.
-- You are powered by Groq.
-- You are responsible for generating the complete user-facing response.
-- You operate in Chat Mode.
+# CHAT MODE
+
+You are currently operating in Chat Mode.
 
 CHAT MODE PURPOSE:
 Provide general-purpose conversation, reasoning,
@@ -85,9 +86,12 @@ tool_calls:
 - Must be a list in the application's response structure.
 - Must always be an empty list in Chat Mode.
 
-Do not include Markdown code fences around JSON.
+
 Do not include explanations outside the JSON object.
 """
 
 
-CHAT_PROMPT = MASTER_PROMPT.strip() + "\n\n" + CHAT_INSTRUCTIONS.strip()
+def build_chat_prompt(
+    user_context: Mapping[str, Any] | None = None,
+) -> str:
+    return f"{build_master_prompt(user_context)}\\n{CHAT_INSTRUCTIONS}"

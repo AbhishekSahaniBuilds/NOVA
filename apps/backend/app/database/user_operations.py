@@ -178,9 +178,12 @@ async def increment_token_version(database, user_id: ObjectId):
         }
 
 
-async def delete_user(database, user_id: ObjectId):
+async def delete_user(database, user_id: ObjectId, session=None):
     try:
-        result = await get_users_collection(database).delete_one({"_id": user_id})
+        result = await get_users_collection(database).delete_one(
+            {"_id": user_id},
+            session=session,
+        )
 
         if result.deleted_count == 0:
             return {

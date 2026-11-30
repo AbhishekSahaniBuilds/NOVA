@@ -28,6 +28,8 @@ export default function Conversation({
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!menuOpen) return undefined;
+
     function handleOutsideClick(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         setMenuOpen(false);
@@ -39,7 +41,7 @@ export default function Conversation({
     return () => {
       document.removeEventListener("pointerdown", handleOutsideClick);
     };
-  }, []);
+  }, [menuOpen]);
 
   async function runAction(action) {
     setBusy(true);

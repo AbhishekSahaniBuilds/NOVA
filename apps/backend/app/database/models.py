@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Any, Literal
 
 from bson import ObjectId
 from pydantic import BaseModel, ConfigDict, Field
@@ -37,12 +37,16 @@ class MessagesDatabaseModel(DatabaseModel):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
-class RawUserDatabaseModel(DatabaseModel):
-    username: str
-    password: str
+class UserContext(BaseModel):
+    communication: dict[str, Any] = Field(default_factory=dict)
+    interests: list[str] = Field(default_factory=list)
+    skills: list[str] = Field(default_factory=list)
+    goals: list[str] = Field(default_factory=list)
+    memories: list[str] = Field(default_factory=list)
+    other_context: list[str] = Field(default_factory=list)
 
 
-class RawConversationsDatabaseModel(DatabaseModel):
+class UserContextDatabaseModel(DatabaseModel):
+    id: ObjectId = Field(default_factory=ObjectId, alias="_id")
     user_id: ObjectId
-    title: str
-    is_archived: bool = False
+    context: UserContext = Field(default_factory=UserContext)

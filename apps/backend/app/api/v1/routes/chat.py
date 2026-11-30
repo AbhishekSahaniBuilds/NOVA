@@ -1,5 +1,6 @@
 import logging
 
+from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.agents.chat_agent import process_chat
@@ -14,6 +15,32 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def get_authenticated_user_id(current_user):
+    if isinstance(current_user, dict):
+        value = (
+            current_user.get("_id")
+            or current_user.get("id")
+            or current_user.get("user_id")
+        )
+    else:
+        value = (
+            getattr(current_user, "_id", None)
+            or getattr(current_user, "id", None)
+            or getattr(current_user, "user_id", None)
+        )
+
+    if isinstance(value, ObjectId):
+        return value
+
+    if value is not None and ObjectId.is_valid(str(value)):
+        return ObjectId(str(value))
+
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Authenticated user ID is invalid.",
+    )
+
+
 @router.post("/")
 async def chat(
     prompt: UserPrompt,
@@ -22,6 +49,7 @@ async def chat(
 ):
     try:
         database = get_database(request)
+        user_id = get_authenticated_user_id(current_user)
 
         conversation = await conversation_service.get_conversation(
             database=database,
@@ -49,19 +77,19 @@ async def chat(
                 detail="Unable to retrieve conversation history.",
             )
 
-        message_history = history_result.get("messages", [])
-
         response = await process_chat(
             main_ai_client=request.app.state.groq_client,
+            secondary_ai_client=getattr(request.app.state, "gemini_client", None),
+            database=database,
+            user_id=user_id,
             content=prompt.content,
-            message_history=message_history,
+            message_history=history_result.get("messages", []),
             control_mode=prompt.control_mode,
             tool_approval=prompt.tool_approval,
         )
 
         if not response.get("success"):
-            logger.error("Chat processing failed.")
-
+            logger.error("Chat processing failed: %s", response.get("error"))
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Unable to process your message.",
@@ -79,8 +107,6 @@ async def chat(
             )
 
             if not user_message.get("success"):
-                logger.error("Failed to save user message.")
-
                 raise HTTPException(
                     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                     detail="Unable to save your message.",
@@ -100,8 +126,6 @@ async def chat(
                 )
 
                 if not assistant_message.get("success"):
-                    logger.error("Failed to save assistant message.")
-
                     raise HTTPException(
                         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                         detail="Response generated, but unable to save it.",
@@ -129,7 +153,6 @@ async def chat(
 
     except Exception:
         logger.exception("Unexpected error in chat endpoint.")
-
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An unexpected server error occurred.",

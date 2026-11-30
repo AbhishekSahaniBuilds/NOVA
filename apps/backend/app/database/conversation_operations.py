@@ -250,10 +250,11 @@ async def delete_conversation(
         }
 
 
-async def delete_user_conversations(database, user_id: ObjectId):
+async def delete_user_conversations(database, user_id: ObjectId, session=None):
     try:
         result = await get_conversations_collection(database).delete_many(
-            {"user_id": user_id}
+            {"user_id": user_id},
+            session=session,
         )
 
         return {

@@ -39,8 +39,12 @@
   flex-direction: column;
   gap: 24px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border, #45475a) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.messages::-webkit-scrollbar {
+  display: none;
 }
 
 .messagesEmpty {
@@ -73,54 +77,6 @@
   line-height: 1.8;
 }
 
-.messageRow {
-  width: 100%;
-  display: flex;
-}
-
-.userRow {
-  justify-content: flex-end;
-}
-
-.assistantRow {
-  justify-content: flex-start;
-}
-
-.messageBubble {
-  max-width: min(78%, 720px);
-  padding: 13px 17px;
-  border-radius: 16px;
-  overflow-wrap: anywhere;
-}
-
-.userBubble {
-  background: var(--surface, #1e1e2e);
-  border: 1px solid var(--border, #45475a);
-  border-bottom-right-radius: 5px;
-}
-
-.assistantBubble {
-  background: transparent;
-  border-bottom-left-radius: 5px;
-}
-
-.messageSender {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--accent, #cba6f7);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-}
-
-.messageContent {
-  margin: 0;
-  color: var(--text-primary, #cdd6f4);
-  font-size: 14px;
-  line-height: 1.75;
-  white-space: pre-wrap;
-}
-
 .status {
   margin: auto;
   color: var(--text-secondary, #a6adc8);
@@ -143,7 +99,7 @@
 
 .composer {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
   width: 100%;
   min-height: 66px;
@@ -168,13 +124,20 @@
 .messageInput {
   flex: 1;
   min-width: 0;
+  align-self: center;
+  max-height: 180px;
   padding: 8px 0;
   border: none;
   outline: none;
+  resize: none;
+  overflow-y: auto;
   background: transparent;
   color: var(--text-primary, #cdd6f4);
   font: inherit;
   font-size: 15px;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border, #45475a) transparent;
 }
 
 .messageInput::placeholder {
@@ -189,6 +152,7 @@
 
 .sendBtn {
   flex-shrink: 0;
+  margin-bottom: 2px;
   border: none;
   outline: none;
   color: var(--text-primary, #cdd6f4);
@@ -239,15 +203,6 @@
   }
 
   .welcomeDescription {
-    font-size: 13px;
-  }
-
-  .messageBubble {
-    max-width: 90%;
-    padding: 12px 14px;
-  }
-
-  .messageContent {
     font-size: 13px;
   }
 

@@ -266,10 +266,11 @@ async def delete_conversation_messages(
         }
 
 
-async def delete_user_messages(database, user_id: ObjectId):
+async def delete_user_messages(database, user_id: ObjectId, session=None):
     try:
         result = await get_messages_collection(database).delete_many(
-            {"user_id": user_id}
+            {"user_id": user_id},
+            session=session,
         )
 
         return {

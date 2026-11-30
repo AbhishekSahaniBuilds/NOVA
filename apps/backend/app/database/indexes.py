@@ -8,6 +8,12 @@ async def create_database_indexes(database):
         name="unique_username",
     )
 
+    await database.user_context.create_index(
+        [("user_id", ASCENDING)],
+        unique=True,
+        name="unique_user_context",
+    )
+
     await database.conversations.create_index(
         [("user_id", ASCENDING)],
         name="conversations_user_id",

@@ -173,6 +173,7 @@ function MainLayout() {
           .join(" ")}
         aria-label="Main sidebar"
         aria-hidden={isMobile ? !mobileOpen : undefined}
+        inert={isMobile && !mobileOpen ? true : undefined}
       >
         <div className={styles.brandHeader}>
           <div className={styles.brand}>

@@ -1,8 +1,12 @@
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 
+from bson import ObjectId
+
 from app.api.v1.dependencies.authentication import get_current_user
 from app.api.v1.schemas import auth
 from app.core.config import settings
+from app.core.security import decode_token
+from app.database.user_operations import get_user_by_id
 from app.services import auth_service
 
 router = APIRouter()
@@ -226,8 +230,17 @@ async def refresh_access_token(
 async def logout_user(
     request: Request,
     response: Response,
-    current_user: dict = Depends(get_current_user),
+    refresh_token: str | None = Cookie(
+        default=None,
+        alias=REFRESH_COOKIE_NAME,
+    ),
 ):
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token is missing",
+        )
+
     database = getattr(request.app.state, "mongodb_database", None)
 
     if database is None:
@@ -236,9 +249,55 @@ async def logout_user(
             detail="Database service is unavailable",
         )
 
+    token_response = decode_token(
+        token=refresh_token,
+        expected_type="refresh",
+    )
+
+    if not token_response.get("success"):
+        clear_refresh_cookie(response)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=token_response.get("error", "Invalid refresh token"),
+        )
+
+    payload = token_response["payload"]
+
+    try:
+        user_id = ObjectId(payload["sub"])
+    except Exception:
+        clear_refresh_cookie(response)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token",
+        )
+
+    user_response = await get_user_by_id(
+        database=database,
+        user_id=user_id,
+    )
+
+    if not user_response.get("success"):
+        clear_refresh_cookie(response)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User session is no longer valid",
+        )
+
+    user = user_response["user"]
+    token_version = payload.get("token_version", 0)
+    current_version = user.get("token_version", 0)
+
+    if type(current_version) is not int or token_version != current_version:
+        clear_refresh_cookie(response)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User session is no longer valid",
+        )
+
     result = await auth_service.logout_user(
         database=database,
-        user_id=current_user["_id"],
+        user_id=user_id,
     )
 
     if not result.get("success"):

@@ -5,12 +5,18 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.core.config import settings
+from app.database.models import UserContext
 from app.models import MainAIResponse
 from app.prompts import chat_prompt, control_prompt
-from app.services.ai import groq_service
+from app.prompts.secondary_ai_prompt import CONTEXT_EXTRACTION_PROMPT
+from app.services.ai import google_service, groq_service
 from app.tools.tool_registry import get_available_tools, validate_tool_calls
 
 logger = logging.getLogger(__name__)
+
+
+def _context_model_defaults() -> dict[str, Any]:
+    return UserContext().model_dump()
 
 
 def _describe_tool_action(tool_call: dict[str, Any]) -> str:
@@ -36,11 +42,7 @@ def build_tool_approval_question(tool_calls: list[dict[str, Any]]) -> str:
     actions = [_describe_tool_action(call) for call in tool_calls]
     if len(actions) == 1:
         return f"I can {actions[0]}. Would you like me to?"
-
-    return (
-        f"I can {_join_tool_actions(actions)}. "
-        "Would you like me to do that?"
-    )
+    return f"I can {_join_tool_actions(actions)}. Would you like me to do that?"
 
 
 def build_approved_action_message(tool_calls: list[dict[str, Any]]) -> str:
@@ -52,13 +54,8 @@ async def generate_master_response(
     main_ai_client: Any,
     messages: list[dict[str, Any]],
     control_mode: bool = False,
+    user_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Generate NOVA's response using Groq only.
-
-    Groq is NOVA's sole conversational AI provider in this coordinator.
-    Native tool calls are returned to the caller for the existing approval
-    and local-execution flow; this function never executes tools itself.
-    """
     if not messages:
         return {
             "provider": "groq",
@@ -77,6 +74,7 @@ async def generate_master_response(
         client=main_ai_client,
         messages=messages,
         control_mode=control_mode,
+        user_context=user_context,
     )
 
     if not result.get("success"):
@@ -103,7 +101,6 @@ async def generate_master_response(
 
         return {
             **result,
-            "provider": result.get("provider", "groq"),
             "success": True,
             "content": build_tool_approval_question(validated_calls),
             "tool_calls": [],
@@ -117,7 +114,6 @@ async def generate_master_response(
         if isinstance(content, str) and content.strip():
             return {
                 **result,
-                "provider": result.get("provider", "groq"),
                 "success": True,
                 "content": content,
                 "tool_calls": [],
@@ -126,7 +122,7 @@ async def generate_master_response(
     if main_data is None:
         logger.warning("Groq returned invalid structured response.")
         return {
-            "provider": result.get("provider", "groq"),
+            "provider": "groq",
             "success": False,
             "error": "Groq returned an invalid structured response.",
         }
@@ -135,7 +131,7 @@ async def generate_master_response(
     if structured_tool_calls:
         logger.warning("Rejected structured tool calls; native calls are required.")
         return {
-            "provider": result.get("provider", "groq"),
+            "provider": "groq",
             "success": False,
             "error": (
                 "Groq returned an unexpected tool call."
@@ -145,46 +141,48 @@ async def generate_master_response(
         }
 
     if not main_data.content.strip():
-        logger.warning("Groq returned an empty structured response.")
         return {
-            "provider": result.get("provider", "groq"),
+            "provider": "groq",
             "success": False,
             "error": "Groq returned an empty structured response.",
         }
 
     return {
         **result,
-        "provider": result.get("provider", "groq"),
         "success": True,
         "content": main_data.content,
         "tool_calls": [],
     }
 
 
-# =============================================================
-# MainAI response generation
-# =============================================================
-
-
 async def generate_main_ai_response(
     client: Any,
     messages: list[dict[str, Any]],
     control_mode: bool = False,
+    user_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if control_mode:
-        return await generate_main_ai_control_response(client=client, messages=messages)
-
-    return await generate_main_ai_chat_response(client=client, messages=messages)
+        return await generate_main_ai_control_response(
+            client=client,
+            messages=messages,
+            user_context=user_context,
+        )
+    return await generate_main_ai_chat_response(
+        client=client,
+        messages=messages,
+        user_context=user_context,
+    )
 
 
 async def generate_main_ai_chat_response(
     client: Any,
     messages: list[dict[str, Any]],
+    user_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return await generate_groq_response(
         client=client,
         messages=messages,
-        system_prompt=chat_prompt.CHAT_PROMPT,
+        system_prompt=chat_prompt.build_chat_prompt(user_context or {}),
         control_mode=False,
         temperature=0.7,
         max_tokens=4096,
@@ -195,11 +193,12 @@ async def generate_main_ai_chat_response(
 async def generate_main_ai_control_response(
     client: Any,
     messages: list[dict[str, Any]],
+    user_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return await generate_groq_response(
         client=client,
         messages=messages,
-        system_prompt=control_prompt.CONTROL_PROMPT,
+        system_prompt=control_prompt.build_control_prompt(user_context or {}),
         control_mode=True,
         temperature=0.2,
         max_tokens=4096,
@@ -216,7 +215,6 @@ async def generate_groq_response(
     temperature: float = 0.7,
     max_tokens: int = 4096,
 ) -> dict[str, Any]:
-
     if client is None:
         return {
             "provider": "groq",
@@ -226,22 +224,12 @@ async def generate_groq_response(
 
     primary_model = settings.groq_model_primary
     fallback_model = settings.groq_model_fallback
-
-    # ---------------------------------------------------------
-    # DETERMINE AVAILABLE TOOLS
-    # ---------------------------------------------------------
-
     selected_tools = tools
 
     if control_mode and selected_tools is None:
         selected_tools = get_available_tools()
-
     if not control_mode:
         selected_tools = None
-
-    # ---------------------------------------------------------
-    # PRIMARY MODEL
-    # ---------------------------------------------------------
 
     primary_result = await groq_service.groq_generate_response(
         client=client,
@@ -255,10 +243,6 @@ async def generate_groq_response(
 
     if primary_result.get("success"):
         return primary_result
-
-    # ---------------------------------------------------------
-    # FALLBACK MODEL
-    # ---------------------------------------------------------
 
     if not fallback_model or fallback_model == primary_model:
         return primary_result
@@ -279,24 +263,71 @@ async def generate_groq_response(
     return fallback_result
 
 
-# =============================================================
-# Response parsing and Pydantic validation
-# =============================================================
+async def generate_secondary_ai_context(
+    client: Any,
+    messages: list[dict[str, Any]],
+) -> dict[str, Any]:
+    if client is None:
+        raise RuntimeError("Gemini client is not available.")
+
+    defaults = _context_model_defaults()
+    schema = json.dumps(defaults, ensure_ascii=False, indent=2)
+    conversation = json.dumps(messages, ensure_ascii=False, default=str)
+
+    model = (
+        getattr(settings, "gemini_model_secondary", None)
+        or getattr(settings, "gemini_model", None)
+        or "gemini-3.5-flash-lite"
+    )
+
+    result = await google_service.gemini_generate_response(
+        client=client,
+        messages=[
+            {
+                "role": "user",
+                "content": (
+                    "Context schema and default values:\n"
+                    f"{schema}\n\n"
+                    "Conversation to analyze:\n"
+                    f"{conversation}\n\n"
+                    "Extract the supported user context now."
+                ),
+            }
+        ],
+        system_prompt=CONTEXT_EXTRACTION_PROMPT,
+        model=model,
+        temperature=0.1,
+        max_tokens=2048,
+    )
+
+    if not result.get("success"):
+        raise RuntimeError(
+            result.get("error", "SecondaryAI context extraction failed.")
+        )
+
+    content = result.get("content")
+    if isinstance(content, dict):
+        extracted = content
+    elif isinstance(content, str):
+        extracted = json.loads(content)
+    else:
+        raise ValueError("SecondaryAI returned an invalid context response.")
+
+    if not isinstance(extracted, dict):
+        raise ValueError("SecondaryAI context response must be a JSON object.")
+
+    return extracted
 
 
 def parse_ai_content(content: Any) -> dict[str, Any] | None:
-    """Parse a JSON string or dictionary into a dictionary."""
     if isinstance(content, dict):
         return content
-
     if not isinstance(content, str):
         return None
-
     try:
         parsed = json.loads(content)
     except (json.JSONDecodeError, TypeError):
         return None
-
     return parsed if isinstance(parsed, dict) else None
 
 
@@ -306,16 +337,10 @@ def validate_main_ai_response(
     parsed = parse_ai_content(content)
     if parsed is None:
         return None, "Groq content is not a valid JSON object."
-
     try:
         return MainAIResponse.model_validate(parsed), None
     except ValidationError as error:
         return None, str(error)
-
-
-# =============================================================
-# Message helpers
-# =============================================================
 
 
 def get_latest_user_message(messages: list[dict[str, Any]]) -> str:

@@ -1,14 +1,12 @@
-from app.prompts.master_prompt import MASTER_PROMPT
+from collections.abc import Mapping
+from typing import Any
+
+from app.prompts.master_prompt import build_master_prompt
 
 CONTROL_INSTRUCTIONS = """
-SYSTEM ROLE:
-- You are NOVA's MainAI.
-- You are powered by Groq.
-- You are responsible for understanding the user's request,
-  deciding whether an available tool is required,
-  and generating the user-facing response.
-- You operate in Control Mode.
-- You do not directly execute operating-system operations.
+# CONTROL MODE
+
+You are currently operating in Control Mode.
 
 CONTROL MODE PURPOSE:
 Help the user interact with their computer and applications
@@ -161,4 +159,7 @@ OUTPUT FORMAT:
 """
 
 
-CONTROL_PROMPT = MASTER_PROMPT.strip() + "\n\n" + CONTROL_INSTRUCTIONS.strip()
+def build_control_prompt(
+    user_context: Mapping[str, Any] | None = None,
+) -> str:
+    return f"{build_master_prompt(user_context)}\\n{CONTROL_INSTRUCTIONS}"

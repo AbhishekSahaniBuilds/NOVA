@@ -1,7 +1,12 @@
 from datetime import datetime, timezone
 
 from app.core.security import hash_password, verify_password
-from app.database import conversation_operations, message_operations, user_operations
+from app.database import (
+    conversation_operations,
+    message_operations,
+    user_context_operations,
+    user_operations,
+)
 
 
 def public_user(user):
@@ -101,43 +106,60 @@ async def update_user_profile(database, current_user, update_data):
 async def delete_user_profile(database, user):
     user_id = user["_id"]
 
-    message_response = await message_operations.delete_user_messages(
-        database=database,
-        user_id=user_id,
-    )
+    async def delete_profile_transaction(session):
+        message_response = await message_operations.delete_user_messages(
+            database=database,
+            user_id=user_id,
+            session=session,
+        )
+        if not message_response.get("success"):
+            raise RuntimeError(
+                message_response.get("error", "Failed to delete user messages")
+            )
 
-    if not message_response.get("success"):
+        conversation_response = await conversation_operations.delete_user_conversations(
+            database=database,
+            user_id=user_id,
+            session=session,
+        )
+        if not conversation_response.get("success"):
+            raise RuntimeError(
+                conversation_response.get(
+                    "error", "Failed to delete user conversations"
+                )
+            )
+
+        context_response = await user_context_operations.delete_user_context(
+            database=database,
+            user_id=user_id,
+            session=session,
+        )
+        if not context_response.get("success"):
+            raise RuntimeError(
+                context_response.get("error", "Failed to delete user context")
+            )
+
+        user_response = await user_operations.delete_user(
+            database=database,
+            user_id=user_id,
+            session=session,
+        )
+        if not user_response.get("success"):
+            raise RuntimeError(user_response.get("error", "Failed to delete user"))
+
+        return message_response, conversation_response
+
+    try:
+        async with database.client.start_session() as session:
+            message_response, conversation_response = await session.with_transaction(
+                delete_profile_transaction
+            )
+
+    except Exception as error:
         return {
             "success": False,
-            "error": "Failed to delete user messages",
-            "cleanup_error": message_response.get("error"),
-        }
-
-    conversation_response = await conversation_operations.delete_user_conversations(
-        database=database,
-        user_id=user_id,
-    )
-
-    if not conversation_response.get("success"):
-        return {
-            "success": False,
-            "error": "Failed to delete user conversations",
-            "deleted_messages": message_response.get("deleted_count", 0),
-            "cleanup_error": conversation_response.get("error"),
-        }
-
-    user_response = await user_operations.delete_user(
-        database=database,
-        user_id=user_id,
-    )
-
-    if not user_response.get("success"):
-        return {
-            "success": False,
-            "error": "User cleanup completed, but account deletion failed",
-            "deleted_messages": message_response.get("deleted_count", 0),
-            "deleted_conversations": conversation_response.get("deleted_count", 0),
-            "cleanup_error": user_response.get("error"),
+            "error": "User cleanup failed",
+            "cleanup_error": str(error),
         }
 
     return {

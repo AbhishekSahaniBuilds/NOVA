@@ -251,12 +251,13 @@ export default function Conversations() {
       await deleteConversation(token, id),
       "Unable to delete conversation.",
     );
-    if (localStorage.getItem("lastChat") == id) {
-      setLastChat(null);
-    }
 
     if (result.deleted_conversation_id !== id) {
       throw new Error("The server returned an unexpected conversation ID.");
+    }
+
+    if (String(localStorage.getItem("lastChat")) === String(id)) {
+      setLastChat(null);
     }
 
     handleRemove(id);
