@@ -1,13 +1,7 @@
-import {
-  getAccessToken,
-  invalidateSession,
-  refreshSession,
-} from "../../authService.js";
+import { invalidateSession, refreshSession } from "../../authService.js";
 import { apiRequest } from "../client.js";
 
-export async function chat({ conversation_id, content }) {
-  let token = getAccessToken();
-
+export async function chat({ token, conversation_id, content }) {
   if (!token) {
     try {
       token = await refreshSession();

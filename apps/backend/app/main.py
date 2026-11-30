@@ -21,6 +21,11 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
 
+debug_enabled = settings.debug and settings.app_env.strip().lower() in {
+    "development",
+    "local",
+}
+
 
 # ============================================================
 # FASTAPI APPLICATION
@@ -30,7 +35,7 @@ app = FastAPI(
     title="NOVA API",
     description="Neural Omni Vector Assistant",
     version="1.0.0",
-    debug=settings.debug,
+    debug=debug_enabled,
     lifespan=lifespan,
 )
 
@@ -73,5 +78,5 @@ if __name__ == "__main__":
         "app.main:app",
         host=settings.host,
         port=settings.port,
-        reload=settings.debug,
+        reload=debug_enabled,
     )

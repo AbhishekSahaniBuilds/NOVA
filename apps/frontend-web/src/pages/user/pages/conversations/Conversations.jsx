@@ -19,6 +19,15 @@ import styles from "./Conversations.module.css";
 
 const PAGE_SIZE = 20;
 
+function setLastChat(conversationId) {
+  if (conversationId == null) {
+    localStorage.removeItem("lastChat");
+  } else {
+    localStorage.setItem("lastChat", conversationId);
+  }
+  window.dispatchEvent(new Event("nova:last-chat-changed"));
+}
+
 function getId(conversation) {
   return conversation?.id ?? conversation?._id ?? conversation?.conversation_id;
 }
@@ -108,7 +117,36 @@ export default function Conversations() {
   );
 
   useEffect(() => {
-    loadConversations(true);
+    let active = true;
+
+    async function loadInitial() {
+      try {
+        const token = await getToken();
+        const result = await getAllConversations(token, 0, PAGE_SIZE);
+        const items = getItems(result);
+
+        if (active) {
+          setConversations(items);
+          setSkip(items.length);
+          setHasMore(items.length === PAGE_SIZE);
+          setError("");
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || "Unable to load conversations.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadInitial();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const visibleConversations = useMemo(() => {
@@ -144,7 +182,7 @@ export default function Conversations() {
       if (!result.conversation_id) {
         throw new Error("The server did not return a conversation ID.");
       }
-
+      setLastChat(result.conversation_id);
       navigate(`/chat/${encodeURIComponent(result.conversation_id)}`);
     } catch (err) {
       setError(err.message || "Unable to create conversation.");
@@ -213,6 +251,9 @@ export default function Conversations() {
       await deleteConversation(token, id),
       "Unable to delete conversation.",
     );
+    if (localStorage.getItem("lastChat") == id) {
+      setLastChat(null);
+    }
 
     if (result.deleted_conversation_id !== id) {
       throw new Error("The server returned an unexpected conversation ID.");
@@ -313,9 +354,12 @@ export default function Conversations() {
                   key={getId(conversation)}
                   conversation={conversation}
                   archived={activeTab === "archived"}
-                  onOpen={() =>
-                    navigate(`/chat/${encodeURIComponent(getId(conversation))}`)
-                  }
+                  onOpen={() => {
+                    setLastChat(getId(conversation));
+                    navigate(
+                      `/chat/${encodeURIComponent(getId(conversation))}`,
+                    );
+                  }}
                   onRename={(title) => handleRename(getId(conversation), title)}
                   onArchive={() => handleArchive(getId(conversation))}
                   onRestore={() => handleRestore(getId(conversation))}

@@ -21,9 +21,7 @@ export default function ProtectedRoute() {
         if (active) {
           setStatus(user ? "authenticated" : "guest");
         }
-      } catch (error) {
-        console.error("Session verification failed:", error);
-
+      } catch {
         if (active) {
           setStatus("error");
         }

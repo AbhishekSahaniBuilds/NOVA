@@ -21,21 +21,20 @@ export async function apiRequest(endpoint, options = {}) {
   try {
     response = await fetch(url, {
       ...options,
+      credentials: options.credentials ?? "include",
+      cache: options.cache ?? "no-store",
       headers: {
         Accept: "application/json",
         ...options.headers,
       },
     });
   } catch (error) {
-    throw new Error(
-      `Unable to connect to NOVA backend. URL: ${url}. ${error.message}`,
-      { cause: error },
-    );
+    throw new Error("Unable to connect to NOVA backend.", { cause: error });
   }
 
   const contentType = response.headers.get("content-type") || "";
 
-  let data = null;
+  let data;
 
   if (contentType.includes("application/json")) {
     data = await response.json().catch(() => null);
@@ -47,8 +46,16 @@ export async function apiRequest(endpoint, options = {}) {
     const detail =
       data?.detail || data?.message || data || `HTTP ${response.status}`;
 
-    const message =
-      typeof detail === "string" ? detail : JSON.stringify(detail, null, 2);
+    let message;
+
+    if (response.status >= 500) {
+      message = "NOVA is temporarily unavailable. Please try again.";
+    } else {
+      message =
+        typeof detail === "string"
+          ? detail
+          : JSON.stringify(detail, null, 2);
+    }
 
     throw new APIError(message, response.status, data);
   }

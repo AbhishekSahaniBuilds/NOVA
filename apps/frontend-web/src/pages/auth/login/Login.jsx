@@ -7,7 +7,7 @@ import {
   Orbit,
   UserRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { login } from "../../../services/authService.js";
 import styles from "./Login.module.css";
@@ -24,9 +24,13 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const submitting = useRef(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting.current) return;
+
+    submitting.current = true;
     setError("");
     setLoading(true);
 
@@ -44,6 +48,7 @@ export default function Login() {
     } catch (err) {
       setError(err.message || "Unable to sign in. Please try again.");
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   }

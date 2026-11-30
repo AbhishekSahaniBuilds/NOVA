@@ -48,11 +48,11 @@ async function startApplication() {
     await initializeAPI();
 
     root.render(<App />);
-  } catch (error) {
+  } catch {
     root.render(
       <main>
         <h1>Unable to start NOVA</h1>
-        <p>Error: {error.message}</p>
+        <p>We could not connect to the NOVA backend. Please try again.</p>
         <button onClick={() => window.location.reload()}>Retry</button>
       </main>,
     );

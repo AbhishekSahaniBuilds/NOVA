@@ -1,4 +1,5 @@
 import {
+  Clock,
   LayoutDashboard,
   MessageSquare,
   MessagesSquare,
@@ -8,7 +9,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import novaIcon from "../../../../../packages/brand-assets/icons/web/generated/32x32.png";
@@ -16,16 +17,57 @@ import styles from "./MainLayout.module.css";
 
 const MOBILE_QUERY = "(max-width: 768px)";
 
-const navigation = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { label: "Chat", path: "/chat", icon: MessageSquare },
-  { label: "Conversations", path: "/conversations", icon: MessagesSquare },
-];
+function subscribeToLastChat(callback) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("nova:last-chat-changed", callback);
+
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("nova:last-chat-changed", callback);
+  };
+}
+
+function getLastChatSnapshot() {
+  const storedLastChat = localStorage.getItem("lastChat");
+  return storedLastChat && storedLastChat !== "null" ? storedLastChat : null;
+}
+
+function getLastChatServerSnapshot() {
+  return null;
+}
+
+function getNavigation(lastChat) {
+  return [
+    {
+      label: "Dashboard",
+      path: "/dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+      label: "Chat",
+      path: "/chat",
+      icon: MessageSquare,
+    },
+    ...(lastChat
+      ? [
+          {
+            label: "Continue Chat",
+            path: `/chat/${encodeURIComponent(lastChat)}`,
+            icon: Clock,
+          },
+        ]
+      : []),
+    {
+      label: "Conversations",
+      path: "/conversations",
+      icon: MessagesSquare,
+    },
+  ];
+}
 
 const pageTitles = {
-  "/": "Dashboard",
+  "/": "Chat",
   "/dashboard": "Dashboard",
-  "/chat": "Chat",
   "/conversations": "Conversations",
   "/control": "Control",
   "/settings": "Settings",
@@ -58,25 +100,29 @@ function MainLayout() {
       : false,
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const lastChat = useSyncExternalStore(
+    subscribeToLastChat,
+    getLastChatSnapshot,
+    getLastChatServerSnapshot,
+  );
+
   const { pathname } = useLocation();
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_QUERY);
+
     const handleChange = (event) => {
       setIsMobile(event.matches);
+
       if (!event.matches) {
         setMobileOpen(false);
       }
     };
 
-    setIsMobile(mediaQuery.matches);
     mediaQuery.addEventListener("change", handleChange);
+
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
@@ -88,6 +134,7 @@ function MainLayout() {
     };
 
     window.addEventListener("keydown", handleKeyDown);
+
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileOpen]);
 
@@ -96,6 +143,7 @@ function MainLayout() {
       setMobileOpen((previous) => !previous);
       return;
     }
+
     setCollapsed((previous) => !previous);
   };
 
@@ -111,6 +159,7 @@ function MainLayout() {
     pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 
   const title = getPageTitle(normalizedPath);
+  const navigation = getNavigation(lastChat);
 
   return (
     <div className={styles.appLayout}>
@@ -157,6 +206,9 @@ function MainLayout() {
                   to={path}
                   end={path === "/dashboard"}
                   title={isDesktopCollapsed ? label : undefined}
+                  onClick={() => {
+                    if (isMobile) setMobileOpen(false);
+                  }}
                   className={({ isActive }) => getLinkClass(isActive)}
                 >
                   <Icon size={19} strokeWidth={1.8} />
@@ -171,6 +223,9 @@ function MainLayout() {
           <NavLink
             to="/settings"
             title={isDesktopCollapsed ? "Settings" : undefined}
+            onClick={() => {
+              if (isMobile) setMobileOpen(false);
+            }}
             className={({ isActive }) =>
               getLinkClass(isActive, styles.settingsLink)
             }

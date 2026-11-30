@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "../../components/ProtectedRoute";
 import Login from "../../pages/auth/login/Login.jsx";
@@ -22,6 +22,10 @@ const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [...userRoutes],
+  },
+  {
+    path: "*",
+    element: <Navigate to="/" replace />,
   },
 ]);
 

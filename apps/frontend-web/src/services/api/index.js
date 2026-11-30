@@ -44,9 +44,6 @@ export function initializeAPI() {
     };
   })().catch((error) => {
     initializationPromise = null;
-
-    console.error("NOVA API initialization failed:", error);
-
     throw error;
   });
 

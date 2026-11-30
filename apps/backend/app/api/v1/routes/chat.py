@@ -116,7 +116,13 @@ async def chat(
         if not timestamp_result.get("success"):
             logger.warning("Failed to update conversation timestamp.")
 
-        return response
+        return {
+            "success": True,
+            "content": response["content"],
+            "tool_calls": response.get("tool_calls", []),
+            "pending_tool_calls": response.get("pending_tool_calls", []),
+            "approval_required": response.get("approval_required", False),
+        }
 
     except HTTPException:
         raise

@@ -12,13 +12,21 @@ REFRESH_COOKIE_NAME = "user_session"
 REFRESH_COOKIE_PATH = "/api/v1/auth"
 
 
+def _secure_refresh_cookie() -> bool:
+    return settings.app_env.strip().lower() not in {
+        "development",
+        "local",
+        "test",
+    }
+
+
 def set_refresh_cookie(response: Response, refresh_token: str) -> None:
     response.set_cookie(
         key=REFRESH_COOKIE_NAME,
         value=refresh_token,
         max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
         httponly=True,
-        secure=False,
+        secure=_secure_refresh_cookie(),
         samesite="lax",
         path=REFRESH_COOKIE_PATH,
     )
@@ -29,7 +37,7 @@ def clear_refresh_cookie(response: Response) -> None:
         key=REFRESH_COOKIE_NAME,
         path=REFRESH_COOKIE_PATH,
         httponly=True,
-        secure=False,
+        secure=_secure_refresh_cookie(),
         samesite="lax",
     )
 

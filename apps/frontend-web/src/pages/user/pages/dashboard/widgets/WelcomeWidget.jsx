@@ -1,4 +1,5 @@
 import { ArrowUpRight, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import novaIcon from "../../../../../../../../packages/brand-assets/icons/web/generated/32x32.png";
 import styles from "./WelcomeWidget.module.css";
 
@@ -19,9 +20,9 @@ export default function WelcomeWidget({ username = "" }) {
           Your tools, conversations, and workflows come together here. Pick up
           where you left off or start something new.
         </p>
-        <a className={styles.link} href="/chat">
+        <Link className={styles.link} to="/chat">
           Pick a conversation <ArrowUpRight size={16} />
-        </a>
+        </Link>
       </div>
       <div className={styles.visual} aria-hidden="true">
         <div className={styles.orbitOuter} />

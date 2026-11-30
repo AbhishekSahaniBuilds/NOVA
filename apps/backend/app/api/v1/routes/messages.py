@@ -157,7 +157,10 @@ async def update_message(
         conversation_id=conversation_id,
         message_id=message_id,
     )
-    if (dict(result.get("message"))).get("role") == "assistant":
+    if not result.get("success"):
+        handle_service_error(result)
+
+    if result["message"].get("role") == "assistant":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Can't modify assistant's message",
@@ -203,7 +206,10 @@ async def delete_message(
         conversation_id=conversation_id,
         message_id=message_id,
     )
-    if (dict(result.get("message"))).get("role") == "assistant":
+    if not result.get("success"):
+        handle_service_error(result)
+
+    if result["message"].get("role") == "assistant":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Can't delete assistant's message",

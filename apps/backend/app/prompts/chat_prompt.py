@@ -90,4 +90,4 @@ Do not include explanations outside the JSON object.
 """
 
 
-CHAT_PROMPT = MASTER_PROMPT.strip() + "\\n\\n" + CHAT_INSTRUCTIONS.strip()
+CHAT_PROMPT = MASTER_PROMPT.strip() + "\n\n" + CHAT_INSTRUCTIONS.strip()

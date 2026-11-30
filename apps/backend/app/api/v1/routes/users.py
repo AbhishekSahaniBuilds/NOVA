@@ -7,6 +7,32 @@ from app.services import user_service
 router = APIRouter()
 
 
+def handle_user_service_error(result: dict):
+    error = result.get("error")
+
+    if error == "Username already exists":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=error,
+        )
+
+    if error in {
+        "Both current password and new password are required",
+        "New password cannot be empty",
+        "Current password is incorrect",
+        "No changes provided",
+    }:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=error,
+        )
+
+    raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="User operation failed",
+    )
+
+
 @router.get("/me")
 async def get_user(
     current_user: dict = Depends(get_current_user),
@@ -36,6 +62,9 @@ async def update_user(
         update_data=body.model_dump(exclude_unset=True),
     )
 
+    if not response.get("success"):
+        handle_user_service_error(response)
+
     return response
 
 
@@ -48,4 +77,8 @@ async def delete_user(
     response = await user_service.delete_user_profile(
         database=database, user=current_user
     )
+
+    if not response.get("success"):
+        handle_user_service_error(response)
+
     return response

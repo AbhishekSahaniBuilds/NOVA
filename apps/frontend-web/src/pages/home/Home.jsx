@@ -130,7 +130,7 @@ export default function Home() {
             <FadeButton
               href="https://github.com/AbhishekSahaniBuilds/NOVA"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               <Code2 size={16} />
               GitHub Repository
@@ -140,7 +140,7 @@ export default function Home() {
             <FadeButton
               href="https://abhisheksahaniabuilds.github.io/Doc-Stack/projects/NOVA"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               Documentation
               <ArrowUpRight size={15} />

@@ -9,6 +9,7 @@ export async function getMe(accessToken) {
 
   return apiRequest(`${endpoint}/me`, {
     method: "GET",
+    cache: "no-store",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },

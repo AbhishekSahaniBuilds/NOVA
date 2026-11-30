@@ -28,10 +28,6 @@ export default function Conversation({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setTitle(conversation.title || "");
-  }, [conversation.title]);
-
-  useEffect(() => {
     function handleOutsideClick(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
         setMenuOpen(false);
@@ -83,7 +79,7 @@ export default function Conversation({
   function handleDelete() {
     setMenuOpen(false);
 
-    if (!window.confirm("Permanently delete this conversation?")) {
+    if (!window.confirm("Permanently delete this chat?")) {
       return;
     }
 

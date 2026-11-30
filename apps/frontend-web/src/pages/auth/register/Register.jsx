@@ -9,7 +9,7 @@ import {
   UserPlus,
   UserRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../../../services/authService.js";
 import styles from "./Register.module.css";
@@ -28,6 +28,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const submitting = useRef(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -37,6 +38,10 @@ export default function Register() {
       setError("Passwords do not match.");
       return;
     }
+
+    if (submitting.current) return;
+
+    submitting.current = true;
 
     setLoading(true);
 
@@ -48,6 +53,7 @@ export default function Register() {
         err.message || "Unable to create your account. Please try again.",
       );
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   }

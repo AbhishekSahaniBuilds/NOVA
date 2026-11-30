@@ -20,7 +20,7 @@ export async function getAllMessages(accessToken, conversationId, skip, limit) {
     limit: String(limit),
   });
   return apiRequest(
-    `${conversation_segment}/${conversationId}/${message_segment}/?${params}`,
+    `${conversation_segment}/${encodeURIComponent(conversationId)}${message_segment}/?${params}`,
     {
       method: "GET",
       headers: getHeaders(accessToken),
@@ -30,7 +30,7 @@ export async function getAllMessages(accessToken, conversationId, skip, limit) {
 
 export async function getMessage(accessToken, conversationId, messageId) {
   return apiRequest(
-    `${conversation_segment}/${conversationId}/${message_segment}/${messageId}`,
+    `${conversation_segment}/${encodeURIComponent(conversationId)}${message_segment}/${encodeURIComponent(messageId)}`,
     {
       method: "GET",
       headers: getHeaders(accessToken),
@@ -45,7 +45,7 @@ export async function updateMessage(
   content,
 ) {
   return apiRequest(
-    `${conversation_segment}/${conversationId}/${message_segment}/${messageId}`,
+    `${conversation_segment}/${encodeURIComponent(conversationId)}${message_segment}/${encodeURIComponent(messageId)}`,
     {
       method: "PATCH",
       headers: getHeaders(accessToken),
@@ -56,7 +56,7 @@ export async function updateMessage(
 
 export async function deleteMessage(accessToken, conversationId, messageId) {
   return apiRequest(
-    `${conversation_segment}/${conversationId}/${message_segment}/${messageId}`,
+    `${conversation_segment}/${encodeURIComponent(conversationId)}${message_segment}/${encodeURIComponent(messageId)}`,
     {
       method: "DELETE",
       headers: getHeaders(accessToken),
