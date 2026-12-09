@@ -1,4 +1,5 @@
 import logging
+from collections.abc import AsyncIterator
 from typing import Any
 
 from bson import ObjectId
@@ -6,8 +7,8 @@ from bson import ObjectId
 from app.models.prompt import ToolApproval
 from app.services.ai import ai_coordinator
 from app.services.user_context_service import (
-    get_user_context,
     extract_user_context,
+    get_user_context,
     process_context_update,
 )
 from app.tools.tool_registry import validate_tool_calls
@@ -16,6 +17,164 @@ logger = logging.getLogger(__name__)
 
 MAX_MESSAGE_HISTORY = 150
 CONTEXT_MESSAGE_HISTORY = 40
+
+
+def _normalize_history(
+    message_history: list[Any] | None,
+) -> list[dict[str, str]]:
+    history = []
+
+    for message in (message_history or [])[-MAX_MESSAGE_HISTORY:]:
+        if hasattr(message, "model_dump"):
+            message = message.model_dump()
+
+        if not isinstance(message, dict):
+            continue
+
+        role = message.get("role")
+        message_content = message.get("content")
+
+        if role not in ("user", "assistant"):
+            continue
+
+        if not isinstance(message_content, str) or not message_content.strip():
+            continue
+
+        history.append(
+            {
+                "role": role,
+                "content": message_content,
+            }
+        )
+
+    return history
+
+
+async def _load_user_context(
+    database: Any,
+    user_id: ObjectId | None,
+) -> dict[str, Any]:
+    if database is None or not isinstance(user_id, ObjectId):
+        return {}
+
+    context_result = await get_user_context(database, user_id)
+
+    if context_result.get("success"):
+        return context_result.get("user_context", {})
+
+    logger.warning(
+        "Could not retrieve user context: %s",
+        context_result.get("error"),
+    )
+
+    return {}
+
+
+async def _update_secondary_context(
+    database: Any,
+    user_id: ObjectId | None,
+    secondary_ai_client: Any,
+    messages: list[dict[str, Any]],
+) -> None:
+    if (
+        database is None
+        or not isinstance(user_id, ObjectId)
+        or secondary_ai_client is None
+    ):
+        return
+
+    try:
+        extraction_result = await extract_user_context(
+            messages=messages[-CONTEXT_MESSAGE_HISTORY:],
+            extractor=lambda items: ai_coordinator.generate_secondary_ai_context(
+                client=secondary_ai_client,
+                messages=items,
+            ),
+        )
+
+        if not extraction_result.get("success"):
+            logger.warning(
+                "SecondaryAI context extraction skipped: %s",
+                extraction_result.get("error"),
+            )
+            return
+
+        save_result = await process_context_update(
+            database=database,
+            user_id=user_id,
+            proposed_context=extraction_result["user_context"],
+        )
+
+        if save_result.get("success"):
+            logger.info("User context updated for user %s.", user_id)
+        else:
+            logger.warning(
+                "User context persistence failed: %s",
+                save_result.get("error"),
+            )
+
+    except Exception:
+        logger.exception("SecondaryAI context update failed.")
+
+
+async def stream_chat(
+    main_ai_client: Any,
+    content: str,
+    message_history: list[Any] | None = None,
+    database: Any = None,
+    user_id: ObjectId | None = None,
+    secondary_ai_client: Any = None,
+) -> AsyncIterator[str]:
+    if not isinstance(content, str) or not content.strip():
+        raise ValueError("Message content cannot be empty.")
+
+    history = _normalize_history(message_history)
+
+    messages = [
+        *history,
+        {
+            "role": "user",
+            "content": content.strip(),
+        },
+    ]
+
+    user_context = await _load_user_context(database, user_id)
+
+    generated_content = ""
+
+    try:
+        async for token in ai_coordinator.stream_main_ai_chat_response(
+            client=main_ai_client,
+            messages=messages,
+            user_context=user_context,
+        ):
+            if not isinstance(token, str) or not token:
+                continue
+
+            generated_content += token
+            yield token
+
+    except Exception:
+        logger.exception("Chat streaming failed.")
+        raise
+
+    if not generated_content.strip():
+        raise RuntimeError("Groq returned an empty response.")
+
+    context_messages = [
+        *messages[-CONTEXT_MESSAGE_HISTORY:],
+        {
+            "role": "assistant",
+            "content": generated_content,
+        },
+    ]
+
+    await _update_secondary_context(
+        database=database,
+        user_id=user_id,
+        secondary_ai_client=secondary_ai_client,
+        messages=context_messages,
+    )
 
 
 async def process_chat(
@@ -45,10 +204,14 @@ async def process_chat(
                 }
 
             requested_calls = [call.model_dump() for call in tool_approval.tool_calls]
+
             approved_calls, validation_error = validate_tool_calls(requested_calls)
 
             if approved_calls is None:
-                logger.warning("Rejected invalid approved tool call: %s", validation_error)
+                logger.warning(
+                    "Rejected invalid approved tool call: %s",
+                    validation_error,
+                )
                 return {
                     "provider": "groq",
                     "success": False,
@@ -74,44 +237,17 @@ async def process_chat(
                 "approval_required": False,
             }
 
-        history = []
-
-        for message in (message_history or [])[-MAX_MESSAGE_HISTORY:]:
-            if hasattr(message, "model_dump"):
-                message = message.model_dump()
-
-            if not isinstance(message, dict):
-                continue
-
-            role = message.get("role")
-            message_content = message.get("content")
-
-            if role not in ("user", "assistant"):
-                continue
-
-            if not isinstance(message_content, str) or not message_content.strip():
-                continue
-
-            history.append({
-                "role": role,
-                "content": message_content,
-            })
+        history = _normalize_history(message_history)
 
         messages = [
             *history,
-            {"role": "user", "content": content.strip()},
+            {
+                "role": "user",
+                "content": content.strip(),
+            },
         ]
 
-        user_context = {}
-        if database is not None and isinstance(user_id, ObjectId):
-            context_result = await get_user_context(database, user_id)
-            if context_result.get("success"):
-                user_context = context_result.get("user_context", {})
-            else:
-                logger.warning(
-                    "Could not retrieve user context: %s",
-                    context_result.get("error"),
-                )
+        user_context = await _load_user_context(database, user_id)
 
         response = await ai_coordinator.generate_master_response(
             main_ai_client=main_ai_client,
@@ -143,38 +279,18 @@ async def process_chat(
                 },
             ]
 
-            extraction_result = await extract_user_context(
+            await _update_secondary_context(
+                database=database,
+                user_id=user_id,
+                secondary_ai_client=secondary_ai_client,
                 messages=context_messages,
-                extractor=lambda items: ai_coordinator.generate_secondary_ai_context(
-                    client=secondary_ai_client,
-                    messages=items,
-                ),
             )
-
-            if extraction_result.get("success"):
-                save_result = await process_context_update(
-                    database=database,
-                    user_id=user_id,
-                    proposed_context=extraction_result["user_context"],
-                )
-
-                if save_result.get("success"):
-                    logger.info("User context updated for user %s.", user_id)
-                else:
-                    logger.warning(
-                        "User context persistence failed: %s",
-                        save_result.get("error"),
-                    )
-            else:
-                logger.warning(
-                    "User context extraction skipped: %s",
-                    extraction_result.get("error"),
-                )
 
         return response
 
     except Exception:
         logger.exception("Chat processing failed.")
+
         return {
             "provider": "groq",
             "success": False,

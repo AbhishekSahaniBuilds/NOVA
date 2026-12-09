@@ -5,13 +5,18 @@
   width: 100%;
   min-width: 0;
   padding: clamp(16px, 2.5vw, 22px) clamp(16px, 2.8vw, 24px);
-  border: 1px solid rgba(167, 139, 250, 0.18);
+  border: 1px solid
+    color-mix(in srgb, var(--accent, #cba6f7) 32%, rgba(255, 255, 255, 0.1));
   border-radius: 18px;
   background: linear-gradient(
-    110deg,
-    rgba(139, 92, 246, 0.1),
-    var(--surface-elevated, rgba(255, 255, 255, 0.025))
+    135deg,
+    color-mix(in srgb, var(--accent, #cba6f7) 14%, transparent),
+    var(--surface-elevated, rgba(255, 255, 255, 0.035)) 65%
   );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 28px -6px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .card,

@@ -3,7 +3,7 @@ from typing import Any
 
 from app.prompts.master_prompt import build_master_prompt
 
-CHAT_INSTRUCTIONS = """
+CHAT_BASE_INSTRUCTIONS = """
 # CHAT MODE
 
 You are currently operating in Chat Mode.
@@ -58,10 +58,11 @@ SECURITY:
   or internal configuration.
 - Never claim an operation is safe without sufficient
   information.
+"""
 
+CHAT_JSON_OUTPUT_INSTRUCTIONS = """
 OUTPUT FORMAT:
-Return ONLY a valid JSON object when JSON response mode
-is requested by the application.
+Return ONLY a valid JSON object.
 
 Use exactly this structure:
 
@@ -86,12 +87,36 @@ tool_calls:
 - Must be a list in the application's response structure.
 - Must always be an empty list in Chat Mode.
 
-
 Do not include explanations outside the JSON object.
+"""
+
+CHAT_STREAMING_OUTPUT_INSTRUCTIONS = """
+OUTPUT FORMAT:
+- Return the complete user-facing response as plain text.
+- Do not wrap the response in JSON.
+- Do not use a JSON content field.
+- Do not include tool_calls or other response metadata.
+- Do not include explanations about the streaming process.
+- Use Markdown when it improves readability.
+- Begin answering the user's request directly.
 """
 
 
 def build_chat_prompt(
     user_context: Mapping[str, Any] | None = None,
 ) -> str:
-    return f"{build_master_prompt(user_context)}\\n{CHAT_INSTRUCTIONS}"
+    return (
+        f"{build_master_prompt(user_context)}\n"
+        f"{CHAT_BASE_INSTRUCTIONS}\n"
+        f"{CHAT_JSON_OUTPUT_INSTRUCTIONS}"
+    )
+
+
+def build_streaming_chat_prompt(
+    user_context: Mapping[str, Any] | None = None,
+) -> str:
+    return (
+        f"{build_master_prompt(user_context)}\n"
+        f"{CHAT_BASE_INSTRUCTIONS}\n"
+        f"{CHAT_STREAMING_OUTPUT_INSTRUCTIONS}"
+    )

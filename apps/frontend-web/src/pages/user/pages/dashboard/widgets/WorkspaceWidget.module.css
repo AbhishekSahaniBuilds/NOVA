@@ -5,7 +5,11 @@
   padding: clamp(16px, 2.5vw, 23px);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.09));
   border-radius: 18px;
-  background: var(--surface-elevated, rgba(255, 255, 255, 0.035));
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent, #cba6f7) 6%, transparent),
+    transparent 70%
+  );
 }
 
 .card,

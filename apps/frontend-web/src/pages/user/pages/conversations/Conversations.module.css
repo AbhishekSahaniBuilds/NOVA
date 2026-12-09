@@ -3,6 +3,11 @@
   min-height: 100%;
   padding: 32px;
   color: var(--nova-text, #eeeaf8);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent, #cba6f7) 6%, transparent),
+    transparent 70%
+  );
 }
 
 .header {

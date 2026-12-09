@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import HighlightButton from "../../../../components/button/highlight/HighlightButton.jsx";
-import { chat } from "../../../../services/api/routes/chat.js";
+import { chatStream } from "../../../../services/api/routes/chat.js";
 import {
   getAccessToken,
   refreshSession,
@@ -29,9 +29,11 @@ function Chat() {
 
   const submitting = useRef(false);
   const requestId = useRef(0);
+  const messageSequence = useRef(0);
   const messagesEndRef = useRef(null);
   const mounted = useRef(true);
   const currentConversationIdRef = useRef(conversation_id);
+  const activeStreamController = useRef(null);
 
   const [messages, setMessages] = useState(
     location.state?.initialMessages ?? [],
@@ -42,7 +44,10 @@ function Chat() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(Boolean(conversation_id));
   const [sending, setSending] = useState(false);
+  const [receiving, setReceiving] = useState(false);
   const [error, setError] = useState("");
+
+  const textareaRef = useRef(null);
 
   const loadMessages = useCallback(async () => {
     const currentRequest = ++requestId.current;
@@ -96,6 +101,7 @@ function Chat() {
 
     return () => {
       mounted.current = false;
+      activeStreamController.current?.abort();
     };
   }, []);
 
@@ -113,6 +119,7 @@ function Chat() {
         setMessages([]);
         setActiveConversationId(null);
         setLoading(false);
+        setReceiving(false);
         setError("");
       });
 
@@ -148,23 +155,47 @@ function Chat() {
       behavior: "smooth",
       block: "end",
     });
-  }, [messages, loading]);
+  }, [messages, loading, receiving]);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+
+    if (!el) return;
+
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [message]);
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     const content = message.trim();
-    const submittedConversationId = conversation_id;
+    const submittedConversationId = currentConversationIdRef.current;
 
     if (!content || submitting.current || loading) return;
 
     submitting.current = true;
     setSending(true);
+    setReceiving(false);
     setError("");
-    const pendingClientId = `pending-${++requestId.current}-${Date.now()}`;
+
+    const pendingClientId = `pending-${++messageSequence.current}-${Date.now()}`;
+
+    const assistantClientId = `assistant-${messageSequence.current}-${Date.now()}`;
+
+    let streamStarted = false;
+    let generatedContent = "";
+    let assistantCreated = false;
+
+    const controller = new AbortController();
+    activeStreamController.current = controller;
 
     try {
-      const token = getAccessToken();
+      let token = getAccessToken();
+
+      if (!token) {
+        token = await refreshSession();
+      }
 
       if (!token) {
         throw new Error("Authentication is required.");
@@ -173,7 +204,7 @@ function Chat() {
       let targetConversationId = activeConversationId;
 
       if (!targetConversationId) {
-        const createdConversation = await createConversation(token);
+        const createdConversation = await createConversation(token, content);
 
         targetConversationId = createdConversation?.conversation_id;
 
@@ -198,21 +229,82 @@ function Chat() {
       setMessages((previous) => [...previous, userMessage]);
       setMessage("");
 
-      const response = await chat({
+      const response = await chatStream({
         token,
         conversation_id: targetConversationId,
         content,
+        signal: controller.signal,
+
+        onStart: () => {
+          streamStarted = true;
+        },
+
+        onToken: (tokenChunk) => {
+          if (!mounted.current) return;
+
+          if (currentConversationIdRef.current !== submittedConversationId) {
+            return;
+          }
+
+          generatedContent += tokenChunk;
+          setReceiving(true);
+
+          setMessages((previous) => {
+            const existingMessage = previous.some(
+              (item) => item._client_id === assistantClientId,
+            );
+
+            if (existingMessage) {
+              return previous.map((item) =>
+                item._client_id === assistantClientId
+                  ? {
+                      ...item,
+                      content: item.content + tokenChunk,
+                      streaming: true,
+                    }
+                  : item,
+              );
+            }
+
+            assistantCreated = true;
+
+            return [
+              ...previous,
+              {
+                _client_id: assistantClientId,
+                role: "assistant",
+                content: tokenChunk,
+                streaming: true,
+              },
+            ];
+          });
+        },
       });
 
       if (!mounted.current) return;
-      if (currentConversationIdRef.current !== submittedConversationId) return;
+
+      if (currentConversationIdRef.current !== submittedConversationId) {
+        return;
+      }
+
+      const finalContent = generatedContent || response.content || "";
 
       const assistantMessage = {
+        _client_id: assistantClientId,
         role: "assistant",
-        content: response?.content ?? "",
+        content: finalContent,
+        streaming: false,
       };
 
-      setMessages((previous) => [...previous, assistantMessage]);
+      if (!assistantCreated) {
+        setMessages((previous) => [...previous, assistantMessage]);
+      } else {
+        setMessages((previous) =>
+          previous.map((item) =>
+            item._client_id === assistantClientId ? assistantMessage : item,
+          ),
+        );
+      }
 
       setLastChat(targetConversationId);
 
@@ -220,7 +312,15 @@ function Chat() {
         navigate(`/chat/${encodeURIComponent(targetConversationId)}`, {
           replace: true,
           state: {
-            initialMessages: [...messages, userMessage, assistantMessage],
+            initialMessages: [
+              ...messages,
+              {
+                _client_id: pendingClientId,
+                role: "user",
+                content,
+              },
+              assistantMessage,
+            ],
           },
         });
       }
@@ -229,31 +329,41 @@ function Chat() {
         mounted.current &&
         currentConversationIdRef.current === submittedConversationId
       ) {
-        setMessages((previous) =>
-          previous.filter((item) => item._client_id !== pendingClientId),
-        );
-        setMessage(content);
-        setError(err.message || "Failed to send message.");
+        if (!streamStarted) {
+          setMessages((previous) =>
+            previous.filter((item) => item._client_id !== pendingClientId),
+          );
+
+          setMessage(content);
+        } else if (assistantCreated) {
+          setMessages((previous) =>
+            previous.map((item) =>
+              item._client_id === assistantClientId
+                ? {
+                    ...item,
+                    streaming: false,
+                  }
+                : item,
+            ),
+          );
+        }
+
+        if (err.name !== "AbortError") {
+          setError(err.message || "Failed to send message.");
+        }
       }
     } finally {
+      if (activeStreamController.current === controller) {
+        activeStreamController.current = null;
+      }
+
       if (mounted.current) {
         submitting.current = false;
         setSending(false);
+        setReceiving(false);
       }
     }
   }
-
-  const isEmpty = messages.length === 0;
-
-  const textareaRef = useRef(null);
-
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [message]);
 
   function handleKeyDown(event) {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -261,8 +371,11 @@ function Chat() {
       handleSubmit(event);
     }
   }
+
+  const isEmpty = messages.length === 0;
+
   return (
-    <section className={styles.chatSection}>
+    <section className={styles.page}>
       <main
         className={`${styles.messages} ${
           isEmpty && !loading ? styles.messagesEmpty : ""
@@ -281,11 +394,14 @@ function Chat() {
           </div>
         ) : (
           messages.map((item, index) => (
-            <MessageBubble key={item._id || item.id || index} message={item} />
+            <MessageBubble
+              key={item._id || item.id || item._client_id || index}
+              message={item}
+            />
           ))
         )}
 
-        {sending && (
+        {sending && !receiving && (
           <div className={`${styles.messageRow} ${styles.assistantRow}`}>
             <div className={styles.typing}>NOVA is thinking...</div>
           </div>
@@ -323,7 +439,8 @@ function Chat() {
         </form>
 
         <p className={styles.composerHint}>
-          NOVA can make mistakes. Verify important information.
+          NOVA can make mistakes. Verify important information. NOVA can be
+          slow.
         </p>
       </div>
     </section>

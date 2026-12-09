@@ -13,14 +13,15 @@
 
 .messageBubble {
   max-width: min(78%, 720px);
+  min-width: 0;
   padding: 13px 17px;
   border-radius: 16px;
   overflow-wrap: anywhere;
 }
 
 .userBubble {
-  background: var(--surface, #1e1e2e);
-  border: 1px solid var(--border, #45475a);
+  background: var(--surface, #14111d);
+  border: 1px solid var(--border, #30283d);
   border-bottom-right-radius: 5px;
 }
 
@@ -31,19 +32,191 @@
 
 .messageSender {
   display: block;
-  margin-bottom: 7px;
-  color: var(--accent, #cba6f7);
+  margin-bottom: 9px;
+  color: var(--accent, #b99aff);
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.04em;
 }
 
 .messageContent {
-  margin: 0;
   color: var(--text-primary, #cdd6f4);
   font-size: 14px;
   line-height: 1.75;
-  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.messageContent p {
+  margin: 0 0 12px;
+}
+
+.messageContent p:last-child {
+  margin-bottom: 0;
+}
+
+.messageContent h1,
+.messageContent h2,
+.messageContent h3,
+.messageContent h4 {
+  margin: 18px 0 10px;
+  color: var(--text-primary, #cdd6f4);
+  line-height: 1.4;
+}
+
+.messageContent h1 {
+  font-size: 21px;
+}
+
+.messageContent h2 {
+  font-size: 18px;
+}
+
+.messageContent h3 {
+  font-size: 16px;
+}
+
+.messageContent ul,
+.messageContent ol {
+  margin: 10px 0;
+  padding-left: 24px;
+}
+
+.messageContent li {
+  margin: 4px 0;
+}
+
+.messageContent blockquote {
+  margin: 12px 0;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid var(--accent, #9669d6);
+  color: var(--text-secondary, #a6adc8);
+}
+
+.messageContent a {
+  color: var(--accent, #b99aff);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.messageContent strong {
+  font-weight: 650;
+  color: var(--text-primary, #ffffff);
+}
+
+.messageContent hr {
+  margin: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--border, #30283d);
+}
+
+.messageContent table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.messageContent th,
+.messageContent td {
+  padding: 9px 12px;
+  border: 1px solid var(--border, #30283d);
+  text-align: left;
+}
+
+.messageContent th {
+  background: var(--elevated, #1d1828);
+  font-weight: 650;
+}
+
+.inlineCode {
+  padding: 2px 6px;
+  border: 1px solid var(--border, #30283d);
+  border-radius: 5px;
+  background: var(--elevated, #1d1828);
+  color: var(--highlight, #d7c4ff);
+  font-family:
+    JetBrains Mono,
+    monospace;
+  font-size: 0.88em;
+}
+
+.codeContainer {
+  width: 100%;
+  margin: 14px 0;
+  overflow: hidden;
+  border: 1px solid var(--border, #30283d);
+  border-radius: 10px;
+  background: #14111d;
+}
+
+.codeHeader {
+  min-height: 39px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #1d1828;
+  border-bottom: 1px solid var(--border, #30283d);
+}
+
+.codeLanguage {
+  color: var(--text-secondary, #a6adc8);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary, #a6adc8);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.copyButton:hover {
+  color: var(--highlight, #d7c4ff);
+  background: var(--surface, #14111d);
+}
+
+.copyButton:focus-visible {
+  outline: 2px solid var(--accent, #9669d6);
+  outline-offset: 2px;
+}
+
+.codeBlock,
+.codeBlock pre,
+.codeBlock code,
+.codeBlock span {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.codeBlock {
+  background: #14111d !important;
+  border: 1px solid var(--border, #30283d);
+  overflow-x: auto;
+}
+
+.codeBlock pre {
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+.codeBlock code {
+  background: transparent !important;
 }
 
 @media (max-width: 600px) {
@@ -54,5 +227,10 @@
 
   .messageContent {
     font-size: 13px;
+  }
+
+  .messageContent table {
+    display: block;
+    overflow-x: auto;
   }
 }

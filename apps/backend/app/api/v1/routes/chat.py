@@ -1,9 +1,11 @@
+import json
 import logging
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 
-from app.agents.chat_agent import process_chat
+from app.agents.chat_agent import process_chat, stream_chat
 from app.api.v1.dependencies.authentication import get_current_user
 from app.api.v1.routes.conversations import get_database
 from app.api.v1.schemas.messages import CreateMessageSchema
@@ -39,6 +41,10 @@ def get_authenticated_user_id(current_user):
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Authenticated user ID is invalid.",
     )
+
+
+def encode_sse(data: dict) -> str:
+    return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
 @router.post("/")
@@ -77,19 +83,130 @@ async def chat(
                 detail="Unable to retrieve conversation history.",
             )
 
+        message_history = history_result.get("messages", [])
+
+        if not prompt.control_mode and prompt.tool_approval is None:
+            user_message = await message_service.create_message(
+                database=database,
+                current_user=current_user,
+                conversation_id=prompt.conversation_id,
+                message_data=CreateMessageSchema(
+                    role="user",
+                    content=prompt.content,
+                ),
+            )
+
+            if not user_message.get("success"):
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail="Unable to save your message.",
+                )
+
+            async def event_stream():
+                generated_content = ""
+
+                try:
+                    async for token in stream_chat(
+                        main_ai_client=request.app.state.groq_client,
+                        secondary_ai_client=getattr(
+                            request.app.state,
+                            "gemini_client",
+                            None,
+                        ),
+                        database=database,
+                        user_id=user_id,
+                        content=prompt.content,
+                        message_history=message_history,
+                    ):
+                        generated_content += token
+
+                        yield encode_sse(
+                            {
+                                "type": "token",
+                                "content": token,
+                            }
+                        )
+
+                    if not generated_content.strip():
+                        raise RuntimeError("NOVA generated an empty response.")
+
+                    assistant_message = await message_service.create_message(
+                        database=database,
+                        current_user=current_user,
+                        conversation_id=prompt.conversation_id,
+                        message_data=CreateMessageSchema(
+                            role="assistant",
+                            content=generated_content,
+                        ),
+                    )
+
+                    if not assistant_message.get("success"):
+                        raise RuntimeError("Response generated, but unable to save it.")
+
+                    timestamp_result = (
+                        await conversation_service.update_conversation_timestamp(
+                            database=database,
+                            current_user=current_user,
+                            conversation_id=prompt.conversation_id,
+                        )
+                    )
+
+                    if not timestamp_result.get("success"):
+                        logger.warning("Failed to update conversation timestamp.")
+
+                    yield encode_sse(
+                        {
+                            "type": "done",
+                            "content": generated_content,
+                            "tool_calls": [],
+                            "pending_tool_calls": [],
+                            "approval_required": False,
+                        }
+                    )
+
+                except Exception:
+                    logger.exception("Chat stream failed.")
+
+                    yield encode_sse(
+                        {
+                            "type": "error",
+                            "error": (
+                                "NOVA encountered an error while generating "
+                                "your response."
+                            ),
+                        }
+                    )
+
+            return StreamingResponse(
+                event_stream(),
+                media_type="text/event-stream",
+                headers={
+                    "Cache-Control": "no-cache, no-transform",
+                    "Connection": "keep-alive",
+                    "X-Accel-Buffering": "no",
+                },
+            )
+
         response = await process_chat(
             main_ai_client=request.app.state.groq_client,
-            secondary_ai_client=getattr(request.app.state, "gemini_client", None),
+            secondary_ai_client=getattr(
+                request.app.state,
+                "gemini_client",
+                None,
+            ),
             database=database,
             user_id=user_id,
             content=prompt.content,
-            message_history=history_result.get("messages", []),
+            message_history=message_history,
             control_mode=prompt.control_mode,
             tool_approval=prompt.tool_approval,
         )
 
         if not response.get("success"):
-            logger.error("Chat processing failed: %s", response.get("error"))
+            logger.error(
+                "Chat processing failed: %s",
+                response.get("error"),
+            )
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Unable to process your message.",
@@ -153,6 +270,7 @@ async def chat(
 
     except Exception:
         logger.exception("Unexpected error in chat endpoint.")
+
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An unexpected server error occurred.",

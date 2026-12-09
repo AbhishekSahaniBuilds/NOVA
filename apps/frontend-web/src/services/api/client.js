@@ -52,9 +52,7 @@ export async function apiRequest(endpoint, options = {}) {
       message = "NOVA is temporarily unavailable. Please try again.";
     } else {
       message =
-        typeof detail === "string"
-          ? detail
-          : JSON.stringify(detail, null, 2);
+        typeof detail === "string" ? detail : JSON.stringify(detail, null, 2);
     }
 
     throw new APIError(message, response.status, data);
