@@ -4,6 +4,8 @@ from typing import Any
 
 from bson import ObjectId
 
+from app.database.models import UserSettings
+from app.database.user_settings_operations import get_user_settings
 from app.models.prompt import ToolApproval
 from app.services.ai import ai_coordinator
 from app.services.user_context_service import (
@@ -50,11 +52,47 @@ def _normalize_history(
     return history
 
 
+async def _load_personalization_enabled(
+    database: Any,
+    user_id: ObjectId | None,
+) -> bool:
+    if database is None or not isinstance(user_id, ObjectId):
+        return False
+
+    try:
+        settings_result = await get_user_settings(database, user_id)
+
+        if not settings_result.get("success"):
+            logger.warning(
+                "Could not retrieve user settings: %s",
+                settings_result.get("error"),
+            )
+            return False
+
+        settings_document = settings_result.get("user_settings")
+
+        if not isinstance(settings_document, dict):
+            return False
+
+        settings = UserSettings.model_validate(settings_document.get("settings") or {})
+
+        return settings.privacy.personalization
+
+    except Exception:
+        logger.exception("Failed to load personalization preference.")
+        return False
+
+
 async def _load_user_context(
     database: Any,
     user_id: ObjectId | None,
+    personalization_enabled: bool,
 ) -> dict[str, Any]:
-    if database is None or not isinstance(user_id, ObjectId):
+    if (
+        not personalization_enabled
+        or database is None
+        or not isinstance(user_id, ObjectId)
+    ):
         return {}
 
     context_result = await get_user_context(database, user_id)
@@ -75,9 +113,11 @@ async def _update_secondary_context(
     user_id: ObjectId | None,
     secondary_ai_client: Any,
     messages: list[dict[str, Any]],
+    personalization_enabled: bool,
 ) -> None:
     if (
-        database is None
+        not personalization_enabled
+        or database is None
         or not isinstance(user_id, ObjectId)
         or secondary_ai_client is None
     ):
@@ -138,7 +178,16 @@ async def stream_chat(
         },
     ]
 
-    user_context = await _load_user_context(database, user_id)
+    personalization_enabled = await _load_personalization_enabled(
+        database=database,
+        user_id=user_id,
+    )
+
+    user_context = await _load_user_context(
+        database=database,
+        user_id=user_id,
+        personalization_enabled=personalization_enabled,
+    )
 
     generated_content = ""
 
@@ -174,6 +223,7 @@ async def stream_chat(
         user_id=user_id,
         secondary_ai_client=secondary_ai_client,
         messages=context_messages,
+        personalization_enabled=personalization_enabled,
     )
 
 
@@ -247,7 +297,16 @@ async def process_chat(
             },
         ]
 
-        user_context = await _load_user_context(database, user_id)
+        personalization_enabled = await _load_personalization_enabled(
+            database=database,
+            user_id=user_id,
+        )
+
+        user_context = await _load_user_context(
+            database=database,
+            user_id=user_id,
+            personalization_enabled=personalization_enabled,
+        )
 
         response = await ai_coordinator.generate_master_response(
             main_ai_client=main_ai_client,
@@ -265,12 +324,7 @@ async def process_chat(
         response.setdefault("pending_tool_calls", [])
         response.setdefault("approval_required", False)
 
-        if (
-            database is not None
-            and isinstance(user_id, ObjectId)
-            and secondary_ai_client is not None
-            and not response.get("approval_required")
-        ):
+        if personalization_enabled and not response.get("approval_required"):
             context_messages = [
                 *messages[-CONTEXT_MESSAGE_HISTORY:],
                 {
@@ -284,6 +338,7 @@ async def process_chat(
                 user_id=user_id,
                 secondary_ai_client=secondary_ai_client,
                 messages=context_messages,
+                personalization_enabled=personalization_enabled,
             )
 
         return response

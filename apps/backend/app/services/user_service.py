@@ -6,6 +6,7 @@ from app.database import (
     message_operations,
     user_context_operations,
     user_operations,
+    user_settings_operations,
 )
 
 
@@ -137,6 +138,13 @@ async def delete_user_profile(database, user):
         if not context_response.get("success"):
             raise RuntimeError(
                 context_response.get("error", "Failed to delete user context")
+            )
+        settings_response = await user_settings_operations.delete_user_settings(
+            database=database, user_id=user_id, session=session
+        )
+        if not settings_response.get("success"):
+            raise RuntimeError(
+                settings_response.get("error", "Failed to delete user settings")
             )
 
         user_response = await user_operations.delete_user(

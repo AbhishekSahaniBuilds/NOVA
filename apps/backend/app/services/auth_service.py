@@ -10,7 +10,12 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.database import models, user_context_operations, user_operations
+from app.database import (
+    models,
+    user_context_operations,
+    user_operations,
+    user_settings_operations,
+)
 
 
 async def register_user(database, user_raw_data: RegisterUserSchema):
@@ -63,6 +68,10 @@ async def register_user(database, user_raw_data: RegisterUserSchema):
     await user_context_operations.create_user_context(
         database=database,
         context=context_data,
+    )
+    settings_data = models.UserSettingsDatabaseModel(user_id=response["user_id"])
+    await user_settings_operations.create_user_settings(
+        database=database, settings=settings_data
     )
 
     return {

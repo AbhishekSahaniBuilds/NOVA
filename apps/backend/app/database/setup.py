@@ -1,6 +1,6 @@
 from app.database.indexes import create_database_indexes
 
-COLLECTIONS = ("users", "conversations", "messages", "user_context")
+COLLECTIONS = ("users", "conversations", "messages", "user_context", "user_settings")
 
 
 async def setup_database(database):

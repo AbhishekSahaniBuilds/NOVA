@@ -1,6 +1,14 @@
 from fastapi import APIRouter
 
-from app.api.v1.routes import auth, chat, conversations, health, root, users
+from app.api.v1.routes import (
+    auth,
+    chat,
+    conversations,
+    health,
+    root,
+    user_settings,
+    users,
+)
 
 v1_api_router = APIRouter()
 
@@ -15,4 +23,8 @@ v1_api_router.include_router(
     conversations.router,
     prefix="/conversations",
     tags=["Conversations"],
+)
+
+v1_api_router.include_router(
+    user_settings.router, prefix="/settings", tags=["User Settings"]
 )

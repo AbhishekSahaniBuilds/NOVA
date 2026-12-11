@@ -15,3 +15,7 @@ def get_messages_collection(database: AsyncDatabase):
 
 def get_user_context_collection(database: AsyncDatabase):
     return database["user_context"]
+
+
+def get_user_settings_collection(database: AsyncDatabase):
+    return database["user_settings"]

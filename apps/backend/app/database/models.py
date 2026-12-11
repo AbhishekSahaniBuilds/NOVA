@@ -9,6 +9,7 @@ class DatabaseModel(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
+# =============================User===================================
 class UserDatabaseModel(DatabaseModel):
     id: ObjectId = Field(default_factory=ObjectId, alias="_id")
     username: str
@@ -18,6 +19,7 @@ class UserDatabaseModel(DatabaseModel):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+# =============================Conversations===================================
 class ConversationsDatabaseModel(DatabaseModel):
     id: ObjectId = Field(default_factory=ObjectId, alias="_id")
     user_id: ObjectId
@@ -27,6 +29,7 @@ class ConversationsDatabaseModel(DatabaseModel):
     is_archived: bool = False
 
 
+# =============================Messages===================================
 class MessagesDatabaseModel(DatabaseModel):
     id: ObjectId = Field(default_factory=ObjectId, alias="_id")
     conversation_id: ObjectId
@@ -37,6 +40,7 @@ class MessagesDatabaseModel(DatabaseModel):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+# =============================UserContext===================================
 class UserContext(BaseModel):
     communication: dict[str, Any] = Field(default_factory=dict)
     interests: list[str] = Field(default_factory=list)
@@ -50,3 +54,34 @@ class UserContextDatabaseModel(DatabaseModel):
     id: ObjectId = Field(default_factory=ObjectId, alias="_id")
     user_id: ObjectId
     context: UserContext = Field(default_factory=UserContext)
+
+
+# =============================UserSettings===================================
+
+
+class ChatSettingsModel(BaseModel):
+    save_history: bool = True
+    code_highlighting: bool = True
+
+
+class NotificationSettingsModel(BaseModel):
+    enabled: bool = True
+    task_completion: bool = True
+
+
+class PrivacySettingsModel(BaseModel):
+    personalization: bool = True
+
+
+class UserSettings(BaseModel):
+    chat: ChatSettingsModel = Field(default_factory=ChatSettingsModel)
+    notifications: NotificationSettingsModel = Field(
+        default_factory=NotificationSettingsModel
+    )
+    privacy: PrivacySettingsModel = Field(default_factory=PrivacySettingsModel)
+
+
+class UserSettingsDatabaseModel(DatabaseModel):
+    id: ObjectId = Field(default_factory=ObjectId, alias="_id")
+    user_id: ObjectId
+    settings: UserSettings = Field(default_factory=UserSettings)

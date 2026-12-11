@@ -520,11 +520,7 @@ async def generate_secondary_ai_context(
     schema = json.dumps(defaults, ensure_ascii=False, indent=2)
     conversation = json.dumps(messages, ensure_ascii=False, default=str)
 
-    model = (
-        getattr(settings, "gemini_model_secondary", None)
-        or getattr(settings, "gemini_model", None)
-        or "gemini-3.5-flash-lite"
-    )
+    model = getattr(settings, "gemini_model_primary", None)
 
     result = await google_service.gemini_generate_response(
         client=client,

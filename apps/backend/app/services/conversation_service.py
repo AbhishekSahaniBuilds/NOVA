@@ -43,7 +43,6 @@ async def create_conversation(
     except Exception:
         logger.exception("Failed to create conversation")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to create conversation",
         }
