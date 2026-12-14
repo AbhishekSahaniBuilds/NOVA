@@ -14,159 +14,164 @@ from app.services import strip_provider_metadata
 
 logger = logging.getLogger(__name__)
 
+LIST_CONTEXT_FIELDS = (
+    "interests",
+    "skills",
+    "goals",
+    "memories",
+    "other_context",
+)
+UPDATE_FIELDS = {"communication", *LIST_CONTEXT_FIELDS}
+
 
 def validate_user_context(context: Any) -> dict[str, Any] | None:
     if isinstance(context, UserContext):
         return context.model_dump()
-
     if not isinstance(context, dict):
         return None
-
     try:
         return UserContext.model_validate(context).model_dump()
     except ValidationError:
         return None
 
 
-def normalize_context_text(value: str) -> str:
-    value = value.replace("\x00", "").replace("<", "&lt;").replace(">", "&gt;")
-    value = value.casefold().strip()
-    value = re.sub(r"[^\w\s]", " ", value)
-    value = re.sub(r"\s+", " ", value)
-
-    return value
+def empty_context_update() -> dict[str, Any]:
+    return {
+        "communication": {"set": {}, "remove": []},
+        **{field: {"add": [], "remove": []} for field in LIST_CONTEXT_FIELDS},
+    }
 
 
-def is_duplicate_context(
-    new_value: str,
-    existing_values: list[str],
-) -> bool:
-    normalized_new = normalize_context_text(new_value)
+def validate_context_update(update: Any) -> dict[str, Any] | None:
+    if not isinstance(update, dict) or set(update) != UPDATE_FIELDS:
+        return None
 
-    if not normalized_new:
-        return True
+    validated = empty_context_update()
+    communication = update.get("communication")
+    if not isinstance(communication, dict) or set(communication) != {"set", "remove"}:
+        return None
+    if not isinstance(communication["set"], dict) or not isinstance(
+        communication["remove"], list
+    ):
+        return None
+    if any(not isinstance(key, str) or not key.strip() for key in communication["set"]):
+        return None
+    if any(
+        not isinstance(value, str) or not value.strip()
+        for value in communication["remove"]
+    ):
+        return None
+    validated["communication"] = {
+        "set": {
+            key.strip(): value
+            for key, value in communication["set"].items()
+            if value is not None
+        },
+        "remove": [value.strip() for value in communication["remove"]],
+    }
 
-    new_tokens = set(normalized_new.split())
-
-    for existing_value in existing_values:
-        normalized_existing = normalize_context_text(existing_value)
-
-        if not normalized_existing:
-            continue
-
-        if normalized_new == normalized_existing:
-            return True
-
-        existing_tokens = set(normalized_existing.split())
-
-        if not new_tokens or not existing_tokens:
-            continue
-
-        similarity = SequenceMatcher(
-            None,
-            normalized_new,
-            normalized_existing,
-        ).ratio()
-
-        intersection = len(new_tokens & existing_tokens)
-        union = len(new_tokens | existing_tokens)
-
-        token_similarity = intersection / union if union else 0
-
-        if similarity >= 0.86 or token_similarity >= 0.80:
-            return True
-
-    return False
-
-
-def has_meaningful_value(value: Any) -> bool:
-    if value is None:
-        return False
-
-    if isinstance(value, str):
-        return bool(value.strip())
-
-    if isinstance(value, (list, dict)):
-        return bool(value)
-
-    return True
-
-
-def merge_values(existing: Any, proposed: Any) -> Any:
-    if not has_meaningful_value(proposed):
-        return existing
-
-    if not has_meaningful_value(existing):
-        return proposed
-
-    if isinstance(existing, dict) and isinstance(proposed, dict):
-        merged = existing.copy()
-
-        for key, value in proposed.items():
-            if key in merged:
-                merged[key] = merge_values(merged[key], value)
-            elif has_meaningful_value(value):
-                merged[key] = value
-
-        return merged
-
-    if isinstance(existing, list) and isinstance(proposed, list):
-        merged = existing.copy()
-
-        existing_strings = [item for item in merged if isinstance(item, str)]
-
-        for item in proposed:
-            if not has_meaningful_value(item):
-                continue
-
-            if isinstance(item, str):
-                if is_duplicate_context(item, existing_strings):
-                    continue
-
-                merged.append(item.strip())
-                existing_strings.append(item.strip())
-
-            elif item not in merged:
-                merged.append(item)
-
-        return merged
-
-    if isinstance(existing, str) and isinstance(proposed, str):
-        if normalize_context_text(existing) == normalize_context_text(proposed):
-            return existing
-
-    return proposed
-
-
-async def get_user_context(
-    database: Any,
-    user_id: ObjectId,
-) -> dict[str, Any]:
-    if not isinstance(user_id, ObjectId):
-        return {
-            "success": False,
-            "error": "Invalid user ID.",
+    for field in LIST_CONTEXT_FIELDS:
+        operation = update.get(field)
+        if not isinstance(operation, dict) or set(operation) != {"add", "remove"}:
+            return None
+        if not isinstance(operation["add"], list) or not isinstance(
+            operation["remove"], list
+        ):
+            return None
+        if any(
+            not isinstance(item, str) or not item.strip()
+            for item in operation["add"] + operation["remove"]
+        ):
+            return None
+        validated[field] = {
+            "add": [item.strip() for item in operation["add"]],
+            "remove": [item.strip() for item in operation["remove"]],
         }
 
-    result = await user_context_operations.get_user_context(
-        database=database,
-        user_id=user_id,
-    )
+    return validated
 
+
+def normalize_context_text(value: str) -> str:
+    value = value.replace("\x00", "").casefold().strip()
+    value = re.sub(r"[^\w\s]", " ", value)
+    return re.sub(r"\s+", " ", value)
+
+
+def _same_context_item(left: str, right: str) -> bool:
+    a = normalize_context_text(left)
+    b = normalize_context_text(right)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    similarity = SequenceMatcher(None, a, b).ratio()
+    a_tokens = set(a.split())
+    b_tokens = set(b.split())
+    overlap = len(a_tokens & b_tokens) / max(1, len(a_tokens | b_tokens))
+    return similarity >= 0.90 or overlap >= 0.88
+
+
+def _remove_list_items(existing: list[str], removals: list[str]) -> list[str]:
+    if not removals:
+        return existing.copy()
+    result = []
+    for item in existing:
+        if not any(_same_context_item(item, removal) for removal in removals):
+            result.append(item)
+    return result
+
+
+def _add_list_items(existing: list[str], additions: list[str]) -> list[str]:
+    result = existing.copy()
+    for item in additions:
+        if not any(_same_context_item(item, current) for current in result):
+            result.append(item)
+    return result
+
+
+def apply_context_update(
+    existing_context: dict[str, Any] | UserContext,
+    proposed_update: dict[str, Any],
+) -> dict[str, Any] | None:
+    existing = validate_user_context(existing_context)
+    update = validate_context_update(proposed_update)
+    if existing is None or update is None:
+        return None
+
+    result = {
+        key: value.copy() if isinstance(value, (dict, list)) else value
+        for key, value in existing.items()
+    }
+
+    communication = result["communication"].copy()
+    for key in update["communication"]["remove"]:
+        communication.pop(key, None)
+    for key, value in update["communication"]["set"].items():
+        communication[key] = value
+    result["communication"] = communication
+
+    for field in LIST_CONTEXT_FIELDS:
+        values = result[field]
+        values = _remove_list_items(values, update[field]["remove"])
+        values = _add_list_items(values, update[field]["add"])
+        result[field] = values
+
+    return result
+
+
+async def get_user_context(database: Any, user_id: ObjectId) -> dict[str, Any]:
+    if not isinstance(user_id, ObjectId):
+        return {"success": False, "error": "Invalid user ID."}
+    result = await user_context_operations.get_user_context(
+        database=database, user_id=user_id
+    )
     if not result.get("success"):
         return strip_provider_metadata(result)
-
     document = result.get("user_context") or {}
-    context = validate_user_context(document.get("context", {}))
-
-    if context is None:
-        context = UserContext().model_dump()
-
-    return {
-        "success": True,
-        "user_id": user_id,
-        "user_context": context,
-    }
+    context = (
+        validate_user_context(document.get("context", {})) or UserContext().model_dump()
+    )
+    return {"success": True, "user_id": user_id, "user_context": context}
 
 
 async def update_user_context(
@@ -174,60 +179,32 @@ async def update_user_context(
     user_id: ObjectId,
     new_context: dict[str, Any] | UserContext,
 ) -> dict[str, Any]:
-    validated_context = validate_user_context(new_context)
-
-    if validated_context is None:
-        return {
-            "success": False,
-            "error": "Invalid user context.",
-        }
-
+    if not isinstance(user_id, ObjectId):
+        return {"success": False, "error": "Invalid user ID."}
+    validated = validate_user_context(new_context)
+    if validated is None:
+        return {"success": False, "error": "Invalid user context."}
     result = await user_context_operations.update_user_context(
         database=database,
         user_id=user_id,
-        new_context=UserContext.model_validate(validated_context),
+        new_context=UserContext.model_validate(validated),
     )
-
     if not result.get("success"):
         return strip_provider_metadata(result)
-
     document = result.get("user_context") or {}
-
     return {
         "success": True,
         "user_id": user_id,
-        "user_context": validate_user_context(document.get("context", {}))
-        or validated_context,
+        "user_context": validate_user_context(document.get("context", {})) or validated,
     }
 
 
-def merge_user_context(
-    existing_context: dict[str, Any] | UserContext,
-    proposed_context: dict[str, Any] | UserContext,
-) -> dict[str, Any] | None:
-    existing = validate_user_context(existing_context)
-    proposed = validate_user_context(proposed_context)
-
-    if existing is None or proposed is None:
-        return None
-
-    return merge_values(existing, proposed)
-
-
-async def delete_user_context(
-    database: Any,
-    user_id: ObjectId,
-) -> dict[str, Any]:
+async def delete_user_context(database: Any, user_id: ObjectId) -> dict[str, Any]:
     if not isinstance(user_id, ObjectId):
-        return {
-            "success": False,
-            "error": "Invalid user ID.",
-        }
-
+        return {"success": False, "error": "Invalid user ID."}
     return strip_provider_metadata(
         await user_context_operations.delete_user_context(
-            database=database,
-            user_id=user_id,
+            database=database, user_id=user_id
         )
     )
 
@@ -235,35 +212,24 @@ async def delete_user_context(
 async def process_context_update(
     database: Any,
     user_id: ObjectId,
-    proposed_context: dict[str, Any] | UserContext,
+    proposed_update: dict[str, Any],
 ) -> dict[str, Any]:
-    proposed = validate_user_context(proposed_context)
-
-    if proposed is None:
+    update = validate_context_update(proposed_update)
+    if update is None:
         return {
             "success": False,
-            "error": "SecondaryAI proposed an invalid context structure.",
+            "error": "SecondaryAI proposed an invalid context update.",
         }
 
     current_result = await get_user_context(database, user_id)
-
     if not current_result.get("success"):
         return strip_provider_metadata(current_result)
 
     existing = current_result["user_context"]
-
-    merged_context = merge_user_context(
-        existing_context=existing,
-        proposed_context=proposed,
-    )
-
-    if merged_context is None:
-        return {
-            "success": False,
-            "error": "Failed to merge user context.",
-        }
-
-    if merged_context == existing:
+    updated = apply_context_update(existing, update)
+    if updated is None:
+        return {"success": False, "error": "Failed to apply the context update."}
+    if updated == existing:
         return {
             "success": True,
             "updated": False,
@@ -271,55 +237,33 @@ async def process_context_update(
             "user_context": existing,
         }
 
-    result = await update_user_context(
-        database=database,
-        user_id=user_id,
-        new_context=merged_context,
-    )
-
+    result = await update_user_context(database, user_id, updated)
     if result.get("success"):
         result["updated"] = True
-
     return strip_provider_metadata(result)
 
 
 async def extract_user_context(
     messages: list[dict[str, Any]],
-    extractor: Callable[[list[dict[str, Any]]], Awaitable[Any]],
+    existing_context: dict[str, Any],
+    extractor: Callable[[list[dict[str, Any]], dict[str, Any]], Awaitable[Any]],
 ) -> dict[str, Any]:
     if not messages:
-        return {
-            "success": False,
-            "error": "No conversation messages were provided.",
-        }
-
+        return {"success": False, "error": "No conversation messages were provided."}
+    validated_existing = validate_user_context(existing_context)
+    if validated_existing is None:
+        return {"success": False, "error": "Existing user context is invalid."}
     try:
-        extracted = await extractor(messages)
-
+        extracted = await extractor(messages, validated_existing)
         if isinstance(extracted, str):
             extracted = json.loads(extracted)
-
-        if not isinstance(extracted, dict):
-            raise ValueError("Context extractor did not return an object.")
-
-        validated = validate_user_context(extracted)
-
+        validated = validate_context_update(extracted)
         if validated is None:
-            raise ValueError("Context extractor returned an invalid context.")
-
-        return {
-            "success": True,
-            "user_context": validated,
-        }
-
+            raise ValueError("Context extractor returned an invalid update structure.")
+        return {"success": True, "context_update": validated}
     except (json.JSONDecodeError, TypeError, ValueError, ValidationError):
-        return {
-            "success": False,
-            "error": "Failed to extract valid user context.",
-        }
-
+        logger.warning("SecondaryAI returned an invalid context update.")
+        return {"success": False, "error": "Failed to extract a valid context update."}
     except Exception:
-        return {
-            "success": False,
-            "error": "User context extraction failed.",
-        }
+        logger.exception("User context extraction failed.")
+        return {"success": False, "error": "User context extraction failed."}

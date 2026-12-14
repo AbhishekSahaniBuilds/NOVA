@@ -7,7 +7,6 @@ from typing import Any
 from pydantic import ValidationError
 
 from app.core.config import settings
-from app.database.models import UserContext
 from app.models import MainAIResponse
 from app.prompts import chat_prompt, control_prompt
 from app.prompts.secondary_ai_prompt import CONTEXT_EXTRACTION_PROMPT
@@ -24,10 +23,6 @@ CHAT_INPUT_TOKEN_BUDGET = (
 )
 
 TOKEN_ESTIMATE_CHARACTERS_PER_TOKEN = 3
-
-
-def _context_model_defaults() -> dict[str, Any]:
-    return UserContext().model_dump()
 
 
 def _serialize_for_token_estimation(value: Any) -> str:
@@ -486,14 +481,13 @@ async def stream_main_ai_chat_response(
 async def generate_secondary_ai_context(
     client: Any,
     messages: list[dict[str, Any]],
+    existing_context: dict[str, Any],
 ) -> dict[str, Any]:
     if client is None:
         raise RuntimeError("Gemini client is not available.")
 
-    defaults = _context_model_defaults()
-    schema = json.dumps(defaults, ensure_ascii=False, indent=2)
     conversation = json.dumps(messages, ensure_ascii=False, default=str)
-
+    context = json.dumps(existing_context, ensure_ascii=False, default=str)
     model = getattr(settings, "gemini_model_primary", None)
 
     result = await google_service.gemini_generate_response(
@@ -502,11 +496,11 @@ async def generate_secondary_ai_context(
             {
                 "role": "user",
                 "content": (
-                    "Context schema and default values:\n"
-                    f"{schema}\n\n"
-                    "Conversation to analyze:\n"
+                    "EXISTING USER CONTEXT (comparison baseline):\n"
+                    f"{context}\n\n"
+                    "RECENT CONVERSATION (analyze user-attributable evidence):\n"
                     f"{conversation}\n\n"
-                    "Extract the supported user context now."
+                    "Return only the required context update operations."
                 ),
             }
         ],
@@ -517,21 +511,18 @@ async def generate_secondary_ai_context(
     )
 
     if not result.get("success"):
-        raise RuntimeError(
-            result.get("error", "SecondaryAI context extraction failed.")
-        )
+        raise RuntimeError(result.get("error", "SecondaryAI context extraction failed."))
 
     content = result.get("content")
-
     if isinstance(content, dict):
         extracted = content
     elif isinstance(content, str):
         extracted = json.loads(content)
     else:
-        raise ValueError("SecondaryAI returned an invalid context response.")
+        raise ValueError("SecondaryAI returned an invalid context update.")
 
     if not isinstance(extracted, dict):
-        raise ValueError("SecondaryAI context response must be a JSON object.")
+        raise ValueError("SecondaryAI context update must be a JSON object.")
 
     return extracted
 

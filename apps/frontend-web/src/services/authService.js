@@ -5,6 +5,7 @@ import {
   registerUser,
 } from "./api/routes/auth.js";
 
+import { configureAuthHandlers } from "./api/client.js";
 import { getMe } from "./api/routes/users.js";
 
 let accessToken = null;
@@ -45,10 +46,11 @@ export async function refreshSession() {
       const token = getToken(response);
 
       if (!token) {
-        throw new Error("Refresh response contains no access token");
+        throw new Error("Refresh response contains no access token.");
       }
 
       accessToken = token;
+
       return token;
     })().finally(() => {
       refreshPromise = null;
@@ -60,17 +62,18 @@ export async function refreshSession() {
 
 export async function getCurrentUser() {
   if (!accessToken) {
-    throw new Error("Access token is unavailable");
+    throw new Error("Access token is unavailable.");
   }
 
   const response = await getMe(accessToken);
   const user = response?.user ?? response?.data?.user ?? null;
 
   if (!user) {
-    throw new Error("User data is missing from the API response");
+    throw new Error("User data is missing from the API response.");
   }
 
   currentUser = user;
+
   return currentUser;
 }
 
@@ -80,22 +83,10 @@ export async function checkSession() {
       await refreshSession();
     }
 
-    try {
-      return await getCurrentUser();
-    } catch (error) {
-      if (getStatus(error) !== 401) {
-        throw error;
-      }
-    }
-
-    clearSession();
-    await refreshSession();
-
     return await getCurrentUser();
   } catch (error) {
-    clearSession();
-
     if (getStatus(error) === 401) {
+      clearSession();
       return null;
     }
 
@@ -111,7 +102,7 @@ export async function login(username, password) {
     const token = getToken(response);
 
     if (!token) {
-      throw new Error("Login response contains no access token");
+      throw new Error("Login response contains no access token.");
     }
 
     accessToken = token;
@@ -146,7 +137,17 @@ export async function logout() {
 export async function isAuthenticated() {
   return Boolean(await checkSession());
 }
+
 export function invalidateSession() {
   clearSession();
-  window.dispatchEvent(new Event("nova:session-expired"));
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("nova:session-expired"));
+  }
 }
+
+configureAuthHandlers({
+  getAccessToken,
+  refreshSession,
+  invalidateSession,
+});

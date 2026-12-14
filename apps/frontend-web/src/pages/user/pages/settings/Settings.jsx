@@ -1,16 +1,23 @@
 import {
   Check,
   LoaderCircle,
+  LockKeyhole,
   MessageSquare,
   RotateCcw,
   Save,
   Shield,
+  UserRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import FadeButton from "../../../../components/button/fade/FadeButton.jsx";
 import HighlightButton from "../../../../components/button/highlight/HighlightButton.jsx";
 import { useUserSettings } from "../../../../contexts/UserSettingsContext.jsx";
+import { getMe, updateMe } from "../../../../services/api/routes/users.js";
+import {
+  getAccessToken,
+  refreshSession,
+} from "../../../../services/authService.js";
 
 import styles from "./Settings.module.css";
 
@@ -28,6 +35,35 @@ function normalizeSettings(settings) {
       personalization: settings?.privacy?.personalization ?? true,
     },
   };
+}
+
+async function getValidAccessToken() {
+  let token = getAccessToken();
+
+  if (!token) {
+    await refreshSession();
+    token = getAccessToken();
+  }
+
+  if (!token) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+
+  return token;
+}
+
+function extractUsername(response) {
+  const candidates = [
+    response?.user?.username,
+    response?.data?.user?.username,
+    response?.data?.username,
+    response?.user?.data?.username,
+    response?.username,
+  ];
+
+  return (
+    candidates.find((value) => typeof value === "string" && value.trim()) || ""
+  );
 }
 
 function SettingsSection({ icon: Icon, title, description, children }) {
@@ -82,6 +118,34 @@ function SettingToggle({
   );
 }
 
+function AccountField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  disabled = false,
+  autoComplete,
+}) {
+  return (
+    <div className={styles.accountField}>
+      <label htmlFor={id}>{label}</label>
+
+      <input
+        id={id}
+        className={styles.accountInput}
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        disabled={disabled}
+        autoComplete={autoComplete}
+      />
+    </div>
+  );
+}
+
 function SettingsForm({ initialSettings }) {
   const { saveSettings } = useUserSettings();
 
@@ -96,7 +160,64 @@ function SettingsForm({ initialSettings }) {
   const [error, setError] = useState("");
   const [saveStatus, setSaveStatus] = useState("");
 
+  const [username, setUsername] = useState("");
+  const [savedUsername, setSavedUsername] = useState("");
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [usernameSaving, setUsernameSaving] = useState(false);
+  const [usernameError, setUsernameError] = useState("");
+  const [usernameStatus, setUsernameStatus] = useState("");
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordStatus, setPasswordStatus] = useState("");
+
   const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings);
+
+  const hasUsernameChanges = username.trim() !== savedUsername;
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadProfile() {
+      try {
+        setProfileLoading(true);
+        setUsernameError("");
+
+        const token = await getValidAccessToken();
+        const response = await getMe(token);
+
+        if (!active) return;
+
+        const currentUsername = extractUsername(response);
+
+        if (!currentUsername) {
+          throw new Error("Unable to retrieve your username.");
+        }
+
+        setUsername(currentUsername);
+        setSavedUsername(currentUsername);
+      } catch (err) {
+        if (active) {
+          setUsernameError(
+            err.message || "Unable to load your account information.",
+          );
+        }
+      } finally {
+        if (active) {
+          setProfileLoading(false);
+        }
+      }
+    }
+
+    loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function updateSetting(section, key, value) {
     setSettings((current) => ({
@@ -131,6 +252,88 @@ function SettingsForm({ initialSettings }) {
       setError(err.message || "Unable to save your settings.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleUsernameSave() {
+    const nextUsername = username.trim();
+
+    if (!nextUsername || !hasUsernameChanges || usernameSaving) return;
+
+    try {
+      setUsernameSaving(true);
+      setUsernameError("");
+      setUsernameStatus("");
+
+      const token = await getValidAccessToken();
+
+      const response = await updateMe(
+        token,
+        nextUsername,
+        undefined,
+        undefined,
+      );
+
+      if (response?.success === false) {
+        throw new Error(response.message || "Unable to update username.");
+      }
+
+      const updatedUsername = extractUsername(response) || nextUsername;
+
+      setUsername(updatedUsername);
+      setSavedUsername(updatedUsername);
+      setUsernameStatus("Your username has been updated.");
+    } catch (err) {
+      setUsernameError(err.message || "Unable to update username.");
+    } finally {
+      setUsernameSaving(false);
+    }
+  }
+
+  async function handlePasswordChange() {
+    if (passwordSaving) return;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError("Please complete all password fields.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError("Your new passwords do not match.");
+      return;
+    }
+
+    if (currentPassword === newPassword) {
+      setPasswordError("Your new password must be different.");
+      return;
+    }
+
+    try {
+      setPasswordSaving(true);
+      setPasswordError("");
+      setPasswordStatus("");
+
+      const token = await getValidAccessToken();
+
+      const response = await updateMe(
+        token,
+        undefined,
+        currentPassword,
+        newPassword,
+      );
+
+      if (response?.success === false) {
+        throw new Error(response.message || "Unable to change password.");
+      }
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordStatus("Your password has been changed.");
+    } catch (err) {
+      setPasswordError(err.message || "Unable to change your password.");
+    } finally {
+      setPasswordSaving(false);
     }
   }
 
@@ -206,6 +409,151 @@ function SettingsForm({ initialSettings }) {
           </div>
         </SettingsSection>
 
+        <SettingsSection
+          icon={UserRound}
+          title="Account"
+          description="Manage your NOVA account information."
+        >
+          {usernameError && (
+            <div className={styles.accountError} role="alert">
+              {usernameError}
+            </div>
+          )}
+
+          {usernameStatus && (
+            <div className={styles.accountSuccess} role="status">
+              <Check size={15} />
+              {usernameStatus}
+            </div>
+          )}
+
+          <AccountField
+            id="account-username"
+            label="Username"
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value);
+              setUsernameError("");
+              setUsernameStatus("");
+            }}
+            placeholder="Your username"
+            disabled={profileLoading || usernameSaving}
+            autoComplete="username"
+          />
+
+          <div className={styles.accountActions}>
+            <HighlightButton
+              type="button"
+              className={styles.accountButton}
+              disabled={
+                profileLoading ||
+                usernameSaving ||
+                !hasUsernameChanges ||
+                !username.trim()
+              }
+              onClick={handleUsernameSave}
+            >
+              {usernameSaving ? (
+                <LoaderCircle size={16} className={styles.spinner} />
+              ) : (
+                <Save size={16} />
+              )}
+              {usernameSaving ? "Updating..." : "Update username"}
+            </HighlightButton>
+          </div>
+
+          {profileLoading && (
+            <div className={styles.accountLoading}>
+              <LoaderCircle size={15} className={styles.spinner} />
+              Loading account information...
+            </div>
+          )}
+        </SettingsSection>
+
+        <SettingsSection
+          icon={LockKeyhole}
+          title="Security"
+          description="Update your account password."
+        >
+          {passwordError && (
+            <div className={styles.accountError} role="alert">
+              {passwordError}
+            </div>
+          )}
+
+          {passwordStatus && (
+            <div className={styles.accountSuccess} role="status">
+              <Check size={15} />
+              {passwordStatus}
+            </div>
+          )}
+
+          <div className={styles.securityFields}>
+            <AccountField
+              id="current-password"
+              label="Current password"
+              value={currentPassword}
+              onChange={(event) => {
+                setCurrentPassword(event.target.value);
+                setPasswordError("");
+                setPasswordStatus("");
+              }}
+              placeholder="Enter current password"
+              type="password"
+              autoComplete="current-password"
+            />
+
+            <AccountField
+              id="new-password"
+              label="New password"
+              value={newPassword}
+              onChange={(event) => {
+                setNewPassword(event.target.value);
+                setPasswordError("");
+                setPasswordStatus("");
+              }}
+              placeholder="Enter new password"
+              type="password"
+              autoComplete="new-password"
+            />
+
+            <AccountField
+              id="confirm-password"
+              label="Confirm new password"
+              value={confirmPassword}
+              onChange={(event) => {
+                setConfirmPassword(event.target.value);
+                setPasswordError("");
+                setPasswordStatus("");
+              }}
+              placeholder="Confirm new password"
+              type="password"
+              autoComplete="new-password"
+            />
+          </div>
+
+          <div className={styles.accountActions}>
+            <HighlightButton
+              type="button"
+              className={styles.accountButton}
+              disabled={
+                passwordSaving ||
+                !currentPassword ||
+                !newPassword ||
+                !confirmPassword
+              }
+              onClick={handlePasswordChange}
+            >
+              {passwordSaving ? (
+                <LoaderCircle size={16} className={styles.spinner} />
+              ) : (
+                <LockKeyhole size={16} />
+              )}
+              {passwordSaving ? "Updating..." : "Change password"}
+            </HighlightButton>
+          </div>
+        </SettingsSection>
+
         <div className={styles.saveBar}>
           <div className={styles.saveInformation}>
             {hasChanges ? (
@@ -245,6 +593,7 @@ function SettingsForm({ initialSettings }) {
           </div>
         </div>
       </form>
+
       <p className={styles.desktopNotice}>
         More settings and customization options are available in NOVA Desktop.
       </p>

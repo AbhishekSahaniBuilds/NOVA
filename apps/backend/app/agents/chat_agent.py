@@ -115,11 +115,19 @@ async def _update_secondary_context(
         return
 
     try:
+        current_result = await get_user_context(database, user_id)
+        if not current_result.get("success"):
+            logger.warning("Could not load existing context; skipping SecondaryAI update.")
+            return
+
+        existing_context = current_result.get("user_context", {})
         extraction_result = await extract_user_context(
             messages=messages[-CONTEXT_MESSAGE_HISTORY:],
-            extractor=lambda items: ai_coordinator.generate_secondary_ai_context(
+            existing_context=existing_context,
+            extractor=lambda items, context: ai_coordinator.generate_secondary_ai_context(
                 client=secondary_ai_client,
                 messages=items,
+                existing_context=context,
             ),
         )
 
@@ -132,16 +140,14 @@ async def _update_secondary_context(
         save_result = await process_context_update(
             database=database,
             user_id=user_id,
-            proposed_context=extraction_result["user_context"],
+            proposed_update=extraction_result["context_update"],
         )
 
-        if save_result.get("success"):
-            return
+        if not save_result.get("success"):
+            logger.warning("SecondaryAI context update was rejected; existing context preserved.")
 
     except Exception:
-        logger.warning(
-            "SecondaryAI context update failed; preserving existing user context."
-        )
+        logger.exception("SecondaryAI context update failed; preserving existing user context.")
 
 
 async def stream_chat(
