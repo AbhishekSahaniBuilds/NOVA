@@ -3,7 +3,7 @@
   min-height: 100%;
   padding: clamp(20px, 3.5vw, 36px) clamp(14px, 3vw, 36px);
   color: var(--nova-text, #f4f0ff);
-  background: var(--nova-background, #100d1b);
+
   overflow-x: clip;
 }
 

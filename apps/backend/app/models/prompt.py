@@ -39,11 +39,7 @@ class ToolApproval(BaseModel):
 class UserPrompt(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    conversation_id: str = Field(
-        min_length=1,
-        description="ID of the conversation receiving this prompt.",
-        examples=["507f1f77bcf86cd799439011"],
-    )
+    conversation_id: str | None = None
     content: str = Field(
         min_length=1,
         max_length=12000,

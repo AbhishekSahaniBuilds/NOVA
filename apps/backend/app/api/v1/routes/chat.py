@@ -64,55 +64,58 @@ async def chat(
         database = get_database(request)
         user_id = get_authenticated_user_id(current_user)
 
-        conversation = await conversation_service.get_conversation(
-            database=database,
-            current_user=current_user,
-            conversation_id=prompt.conversation_id,
-        )
+        conversation_id = prompt.conversation_id
+        message_history = []
 
-        if not conversation.get("success"):
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Conversation not found.",
-            )
-
-        history_result = await message_service.get_conversation_messages(
-            database=database,
-            conversation_id=prompt.conversation_id,
-            current_user=current_user,
-            skip=0,
-            limit=100,
-        )
-
-        if not history_result.get("success"):
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Unable to retrieve conversation history.",
-            )
-
-        message_history = history_result.get("messages", [])
-
-        if not prompt.control_mode and prompt.tool_approval is None:
-            user_message = await message_service.create_message(
+        if conversation_id:
+            conversation = await conversation_service.get_conversation(
                 database=database,
                 current_user=current_user,
-                conversation_id=prompt.conversation_id,
-                message_data=CreateMessageSchema(
-                    role="user",
-                    content=prompt.content,
-                ),
+                conversation_id=conversation_id,
             )
 
-            if not user_message.get("success"):
+            if not conversation.get("success"):
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Conversation not found.",
+                )
+
+            history_result = await message_service.get_conversation_messages(
+                database=database,
+                conversation_id=conversation_id,
+                current_user=current_user,
+                skip=0,
+                limit=100,
+            )
+
+            if not history_result.get("success"):
                 raise HTTPException(
                     status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail="Unable to save your message.",
+                    detail="Unable to retrieve conversation history.",
                 )
+
+            message_history = history_result.get("messages", [])
+
+        if not prompt.control_mode and prompt.tool_approval is None:
 
             async def event_stream():
                 generated_content = ""
 
                 try:
+                    if conversation_id:
+                        user_message = await message_service.create_message(
+                            database=database,
+                            current_user=current_user,
+                            conversation_id=conversation_id,
+                            message_data=CreateMessageSchema(
+                                role="user",
+                                content=prompt.content,
+                            ),
+                        )
+
+                        if not user_message.get("success"):
+                            raise RuntimeError("Unable to save your message.")
+
                     async for token in stream_chat(
                         main_ai_client=request.app.state.groq_client,
                         secondary_ai_client=getattr(
@@ -137,26 +140,27 @@ async def chat(
                     if not generated_content.strip():
                         raise RuntimeError("NOVA generated an empty response.")
 
-                    assistant_message = await message_service.create_message(
-                        database=database,
-                        current_user=current_user,
-                        conversation_id=prompt.conversation_id,
-                        message_data=CreateMessageSchema(
-                            role="assistant",
-                            content=generated_content,
-                        ),
-                    )
+                    if conversation_id:
+                        assistant_message = await message_service.create_message(
+                            database=database,
+                            current_user=current_user,
+                            conversation_id=conversation_id,
+                            message_data=CreateMessageSchema(
+                                role="assistant",
+                                content=generated_content,
+                            ),
+                        )
 
-                    if not assistant_message.get("success"):
-                        raise RuntimeError("Response generated, but unable to save it.")
+                        if not assistant_message.get("success"):
+                            raise RuntimeError(
+                                "Response generated, but unable to save it."
+                            )
 
-                    timestamp_result = (
                         await conversation_service.update_conversation_timestamp(
                             database=database,
                             current_user=current_user,
-                            conversation_id=prompt.conversation_id,
+                            conversation_id=conversation_id,
                         )
-                    )
 
                     yield encode_sse(
                         {
@@ -169,6 +173,8 @@ async def chat(
                     )
 
                 except Exception:
+                    logger.exception("Chat streaming failed.")
+
                     yield encode_sse(
                         {
                             "type": "error",
@@ -210,11 +216,11 @@ async def chat(
                 detail="Unable to process your message.",
             )
 
-        if prompt.tool_approval is None:
+        if prompt.tool_approval is None and conversation_id:
             user_message = await message_service.create_message(
                 database=database,
                 current_user=current_user,
-                conversation_id=prompt.conversation_id,
+                conversation_id=conversation_id,
                 message_data=CreateMessageSchema(
                     role="user",
                     content=prompt.content,
@@ -233,7 +239,7 @@ async def chat(
                 assistant_message = await message_service.create_message(
                     database=database,
                     current_user=current_user,
-                    conversation_id=prompt.conversation_id,
+                    conversation_id=conversation_id,
                     message_data=CreateMessageSchema(
                         role="assistant",
                         content=assistant_content,
@@ -246,18 +252,25 @@ async def chat(
                         detail="Response generated, but unable to save it.",
                     )
 
-        timestamp_result = await conversation_service.update_conversation_timestamp(
-            database=database,
-            current_user=current_user,
-            conversation_id=prompt.conversation_id,
-        )
+        if conversation_id:
+            await conversation_service.update_conversation_timestamp(
+                database=database,
+                current_user=current_user,
+                conversation_id=conversation_id,
+            )
 
         return {
             "success": True,
-            "content": response["content"],
+            "content": response.get("content", ""),
             "tool_calls": response.get("tool_calls", []),
-            "pending_tool_calls": response.get("pending_tool_calls", []),
-            "approval_required": response.get("approval_required", False),
+            "pending_tool_calls": response.get(
+                "pending_tool_calls",
+                [],
+            ),
+            "approval_required": response.get(
+                "approval_required",
+                False,
+            ),
         }
 
     except HTTPException:

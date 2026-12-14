@@ -1,0 +1,422 @@
+.page {
+  width: 100%;
+  min-height: 100%;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  color: #e9e2f3;
+}
+
+.settingsForm {
+  width: 100%;
+  max-width: 1000px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section {
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent, #cba6f7) 6%, transparent),
+    transparent 70%
+  );
+  border: 1px solid #30283d;
+  border-radius: 12px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 21px 22px;
+  border-bottom: 1px solid #30283d;
+}
+
+.sectionIcon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b99aff;
+  background: #241b33;
+  border: 1px solid #392b50;
+  border-radius: 10px;
+}
+
+.sectionHeading {
+  min-width: 0;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  color: #eee7f7;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sectionHeading p {
+  margin: 5px 0 0;
+  color: #94899f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sectionContent {
+  padding: 4px 22px;
+}
+
+.settingRow {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  transition: opacity 0.2s ease;
+}
+
+.settingInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.settingInfo label {
+  display: block;
+  color: #e8e0f0;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.settingInfo p {
+  max-width: 580px;
+  margin: 6px 0 0;
+  color: #978ca4;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.settingDivider {
+  height: 1px;
+  background: #30283d;
+}
+
+.disabled {
+  opacity: 0.42;
+}
+
+.disabled .settingInfo label {
+  cursor: not-allowed;
+}
+
+.switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.switchTrack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  background: #30283d;
+  border: 1px solid #463a55;
+  border-radius: 20px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.switchThumb {
+  width: 16px;
+  height: 16px;
+  background: #b3a8c1;
+  border-radius: 50%;
+  transform: translateX(0);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.switch input:checked + .switchTrack {
+  background: #7545b8;
+  border-color: #9669d6;
+}
+
+.switch input:checked + .switchTrack .switchThumb {
+  background: #ffffff;
+  transform: translateX(18px);
+}
+
+.switch input:focus-visible + .switchTrack {
+  outline: 2px solid #b99aff;
+  outline-offset: 3px;
+}
+
+.switch input:disabled + .switchTrack {
+  cursor: not-allowed;
+}
+
+.privacyNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0 16px;
+  padding: 13px 14px;
+  color: #b99aff;
+  background: #1d1828;
+  border: 1px solid #30283d;
+  border-radius: 8px;
+}
+
+.privacyNotice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.privacyNotice p {
+  margin: 0;
+  color: #a99db7;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  background: #14111d;
+  border: 1px solid #30283d;
+  border-radius: 10px;
+}
+
+.saveInformation {
+  min-width: 0;
+  font-size: 12px;
+}
+
+.unsaved {
+  color: #c5a8f3;
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a99db7;
+}
+
+.saved svg {
+  color: #9bdbb5;
+}
+
+.saveActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.resetButton,
+.saveButton {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.resetButton {
+  color: #b8adca;
+  background: transparent;
+  border: 1px solid #40354f;
+}
+
+.resetButton:hover:not(:disabled) {
+  background: #1d1828;
+  border-color: #68527f;
+}
+
+.saveButton {
+  color: #ffffff;
+  background: #7545b8;
+  border: 1px solid #9669d6;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: #8555c5;
+}
+
+.resetButton:disabled,
+.saveButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.errorMessage,
+.successMessage {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.errorMessage {
+  color: #f0aaaa;
+  background: #2b171d;
+  border: 1px solid #60313c;
+}
+
+.successMessage {
+  color: #a9dcb9;
+  background: #17251e;
+  border: 1px solid #315a40;
+}
+
+.loadingState {
+  flex: 1;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #a99db7;
+  font-size: 13px;
+}
+
+.loadingState p {
+  margin: 0;
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .settingsPage {
+    padding: 22px 16px;
+    gap: 20px;
+  }
+
+  .pageHeader h1 {
+    font-size: 24px;
+  }
+
+  .sectionHeader {
+    padding: 17px;
+  }
+
+  .sectionContent {
+    padding: 4px 17px;
+  }
+
+  .settingRow {
+    gap: 14px;
+  }
+
+  .saveBar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .saveInformation {
+    width: 100%;
+  }
+
+  .saveActions {
+    width: 100%;
+  }
+
+  .resetButton,
+  .saveButton {
+    flex: 1;
+  }
+}
+.desktopNotice {
+  margin: 20px 0 0;
+  color: #8f879a;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.desktopNotice::first-line {
+  color: #a49bac;
+}
+
+@media (max-width: 420px) {
+  .settingsPage {
+    padding: 18px 12px;
+  }
+
+  .sectionHeader {
+    gap: 11px;
+  }
+
+  .sectionIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .settingInfo p {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+
+  .switchTrack,
+  .switchThumb,
+  .settingRow,
+  .resetButton,
+  .saveButton {
+    transition: none;
+  }
+}

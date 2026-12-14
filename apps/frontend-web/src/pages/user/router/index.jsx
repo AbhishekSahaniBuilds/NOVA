@@ -2,6 +2,7 @@ import MainLayout from "../MainLayout.jsx";
 import Chat from "../pages/chat/Chat.jsx";
 import Conversations from "../pages/conversations/Conversations.jsx";
 import Dashboard from "../pages/dashboard/Dashboard.jsx";
+import Settings from "../pages/settings/Settings.jsx";
 
 const userRoutes = [
   {
@@ -22,6 +23,10 @@ const userRoutes = [
       {
         path: "chat",
         element: <Chat />,
+      },
+      {
+        path: "settings",
+        element: <Settings />,
       },
     ],
   },

@@ -8,6 +8,7 @@ import rehypeKatex from "rehype-katex";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
+import { useUserSettings } from "../../../../contexts/UserSettingsContext.jsx";
 import styles from "./MessageBubble.module.css";
 
 function normalizeMessageContent(content) {
@@ -62,6 +63,12 @@ function CodeBlock({ language, code }) {
     }
   };
 
+  const { settings, loading } = useUserSettings();
+
+  if (loading) return null;
+
+  const is_code_highlighting = settings.chat.code_highlighting;
+
   return (
     <div className={styles.codeContainer}>
       <div className={styles.codeHeader}>
@@ -78,22 +85,40 @@ function CodeBlock({ language, code }) {
         </button>
       </div>
 
-      <SyntaxHighlighter
-        language={language || "text"}
-        style={oneDark}
-        PreTag="div"
-        className={styles.codeBlock}
-        customStyle={{
-          margin: 0,
-          padding: "16px",
-          borderRadius: 0,
-          fontSize: "13px",
-          lineHeight: "1.7",
-          background: "#14111D",
-        }}
-      >
-        {code}
-      </SyntaxHighlighter>
+      {is_code_highlighting ? (
+        <SyntaxHighlighter
+          language={language || "text"}
+          style={oneDark}
+          PreTag="div"
+          className={styles.codeBlock}
+          customStyle={{
+            margin: 0,
+            padding: "16px",
+            borderRadius: 0,
+            fontSize: "13px",
+            lineHeight: "1.7",
+            background: "#14111D",
+          }}
+        >
+          {code}
+        </SyntaxHighlighter>
+      ) : (
+        <SyntaxHighlighter
+          style={oneDark}
+          PreTag="div"
+          className={styles.codeBlock}
+          customStyle={{
+            margin: 0,
+            padding: "16px",
+            borderRadius: 0,
+            fontSize: "13px",
+            lineHeight: "1.7",
+            background: "#14111D",
+          }}
+        >
+          {code}
+        </SyntaxHighlighter>
+      )}
     </div>
   );
 }

@@ -7,13 +7,15 @@ from app.database.user_operations import get_user_by_id
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
+ACCESS_TOKEN_COOKIE = "user_session"
+
 
 async def _authenticate_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials,
+    token: str,
 ):
     token_response = decode_token(
-        token=credentials.credentials,
+        token=token,
         expected_type="access",
     )
 
@@ -33,7 +35,15 @@ async def _authenticate_user(
         )
 
     payload = token_response["payload"]
-    user_id = ObjectId(payload["sub"])
+
+    try:
+        user_id = ObjectId(payload["sub"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authentication token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     user_response = await get_user_by_id(
         database=database,
@@ -68,11 +78,23 @@ async def _authenticate_user(
     return user
 
 
+def _get_access_token(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None,
+) -> str | None:
+    if credentials is not None:
+        return credentials.credentials
+
+    return request.cookies.get(ACCESS_TOKEN_COOKIE)
+
+
 async def get_current_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ):
-    if credentials is None:
+    token = _get_access_token(request, credentials)
+
+    if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
@@ -81,7 +103,7 @@ async def get_current_user(
 
     return await _authenticate_user(
         request=request,
-        credentials=credentials,
+        token=token,
     )
 
 
@@ -89,10 +111,12 @@ async def get_optional_current_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ):
-    if credentials is None:
+    token = _get_access_token(request, credentials)
+
+    if not token:
         return None
 
     return await _authenticate_user(
         request=request,
-        credentials=credentials,
+        token=token,
     )
