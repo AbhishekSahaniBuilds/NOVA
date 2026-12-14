@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.core.config import settings
 from app.core.database import connect_to_mongodb, disconnect_from_mongodb
+from app.core.logging_config import configure_logging
 from app.database.setup import setup_database
 from app.services.ai.google_service import (
     connect_to_gemini,
@@ -20,12 +21,18 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    configure_logging()
+    logger.info("Backend startup initiated.")
+
     app.state.groq_client = None
     app.state.gemini_client = None
     app.state.mongodb_client = None
     app.state.mongodb_database = None
 
     try:
+        mongodb_ready = False
+        groq_ready = False
+
         try:
             mongodb_result = await connect_to_mongodb()
 
@@ -35,7 +42,8 @@ async def lifespan(app: FastAPI):
 
                 await setup_database(app.state.mongodb_database)
 
-                logger.info("MongoDB connected and database setup completed.")
+                mongodb_ready = True
+                logger.info("MongoDB connection established.")
 
             else:
                 logger.error(
@@ -44,7 +52,7 @@ async def lifespan(app: FastAPI):
                 )
 
         except Exception:
-            logger.exception("MongoDB connection or database setup failed.")
+            logger.exception("Database initialization failed.")
 
             if app.state.mongodb_client is not None:
                 await disconnect_from_mongodb(app.state.mongodb_client)
@@ -56,15 +64,13 @@ async def lifespan(app: FastAPI):
 
             if groq_result.get("success"):
                 app.state.groq_client = groq_result.get("client")
-                logger.info("Groq connected successfully.")
+                groq_ready = True
+                logger.info("Groq client initialized.")
             else:
-                logger.error(
-                    "Groq connection failed: %s",
-                    groq_result.get("error"),
-                )
+                logger.error("Groq client initialization failed.")
 
         except Exception:
-            logger.exception("Unexpected error while connecting to Groq.")
+            logger.exception("Groq client initialization failed.")
 
         if settings.gemini_api_key:
             try:
@@ -72,36 +78,48 @@ async def lifespan(app: FastAPI):
 
                 if gemini_result.get("success"):
                     app.state.gemini_client = gemini_result.get("client")
-                    logger.info("Gemini connected successfully.")
+                    logger.info("Gemini client initialized.")
                 else:
-                    logger.error(
-                        "Gemini connection failed: %s",
-                        gemini_result.get("error"),
-                    )
+                    logger.error("Gemini client initialization failed.")
 
             except Exception:
-                logger.exception("Unexpected error while connecting to Gemini.")
+                logger.exception("Gemini client initialization failed.")
 
+        if mongodb_ready and groq_ready:
+            logger.info("Backend startup completed.")
+        else:
+            logger.error(
+                "Backend startup completed with required dependencies unavailable."
+            )
         yield
 
     finally:
+        logger.info("Backend shutdown initiated.")
+        shutdown_failed = False
+
         if app.state.gemini_client is not None:
             try:
                 await disconnect_to_gemini(app.state.gemini_client)
-                logger.info("Gemini disconnected.")
             except Exception:
-                logger.exception("Error while disconnecting Gemini.")
+                shutdown_failed = True
+                logger.exception("Gemini client shutdown failed.")
 
         if app.state.groq_client is not None:
             try:
                 await disconnect_to_groq(app.state.groq_client)
-                logger.info("Groq disconnected.")
             except Exception:
-                logger.exception("Error while disconnecting Groq.")
+                shutdown_failed = True
+                logger.exception("Groq client shutdown failed.")
 
         if app.state.mongodb_client is not None:
             try:
                 await disconnect_from_mongodb(app.state.mongodb_client)
-                logger.info("MongoDB disconnected.")
+                logger.info("MongoDB connection closed.")
             except Exception:
-                logger.exception("Error while disconnecting MongoDB.")
+                shutdown_failed = True
+                logger.exception("MongoDB disconnection failed.")
+
+        if shutdown_failed:
+            logger.error("Backend shutdown completed with errors.")
+        else:
+            logger.info("Backend shutdown completed.")

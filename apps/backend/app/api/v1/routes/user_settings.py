@@ -69,7 +69,11 @@ def get_user_id(current_user: dict):
     )
 
 
-@router.get("/")
+@router.get(
+    "/",
+    summary="Get user settings",
+    description="Retrieve the authenticated user's persisted settings.",
+)
 async def get_settings(
     request: Request,
     current_user: dict = Depends(get_current_user),
@@ -91,7 +95,11 @@ async def get_settings(
     }
 
 
-@router.patch("/")
+@router.patch(
+    "/",
+    summary="Update user settings",
+    description="Partially update settings sections for the authenticated user.",
+)
 async def update_settings(
     request: Request,
     body: user_settings_schema.UpdateUserSettingsSchema,

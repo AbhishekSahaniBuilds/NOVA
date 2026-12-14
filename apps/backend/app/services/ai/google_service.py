@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 async def connect_to_gemini() -> dict[str, Any]:
     if not settings.gemini_api_key:
-        logger.error("GEMINI_API_KEY is not configured.")
         return {
             "provider": "gemini",
             "success": False,
@@ -35,8 +34,6 @@ async def connect_to_gemini() -> dict[str, Any]:
         }
 
     except Exception:
-        logger.exception("Failed to initialize Gemini.")
-
         return {
             "provider": "gemini",
             "success": False,
@@ -170,8 +167,6 @@ async def gemini_generate_response(
         }
 
     except Exception:
-        logger.exception("Gemini generation failed.")
-
         return {
             "provider": "gemini",
             "model": model,
@@ -219,8 +214,6 @@ async def gemini_get_model_list(
         }
 
     except Exception:
-        logger.exception("Failed to retrieve Gemini models.")
-
         return {
             "provider": "gemini",
             "success": False,

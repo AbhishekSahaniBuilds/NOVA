@@ -62,7 +62,12 @@ def get_database(request: Request):
     return database
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a user message",
+    description="Add a user-authored message to a conversation.",
+)
 async def create_message(
     request: Request,
     conversation_id: str,
@@ -93,7 +98,11 @@ async def create_message(
     }
 
 
-@router.get("")
+@router.get(
+    "",
+    summary="List conversation messages",
+    description="Retrieve a page of messages in a conversation.",
+)
 async def get_all_messages(
     request: Request,
     conversation_id: str,
@@ -122,7 +131,11 @@ async def get_all_messages(
     }
 
 
-@router.get("/{message_id}")
+@router.get(
+    "/{message_id}",
+    summary="Get a message",
+    description="Retrieve one message from a conversation.",
+)
 async def get_message(
     request: Request,
     conversation_id: str,
@@ -147,7 +160,11 @@ async def get_message(
     }
 
 
-@router.patch("/{message_id}")
+@router.patch(
+    "/{message_id}",
+    summary="Update a message",
+    description="Partially update a user-authored message.",
+)
 async def update_message(
     request: Request,
     conversation_id: str,
@@ -197,7 +214,11 @@ async def update_message(
     }
 
 
-@router.delete("/{message_id}")
+@router.delete(
+    "/{message_id}",
+    summary="Delete a message",
+    description="Delete a user-authored message.",
+)
 async def delete_message(
     request: Request,
     conversation_id: str,

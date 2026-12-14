@@ -3,21 +3,15 @@ import logging
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Request
+
+from app.core.config import settings
+from app.core.logging_config import configure_logging
+
+configure_logging()
 
 from app.api import router
-from app.core.config import settings
 from app.core.lifespan import lifespan
-
-# ============================================================
-# LOGGING CONFIGURATION
-# ============================================================
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
-logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +27,11 @@ debug_enabled = settings.debug and settings.app_env.strip().lower() in {
 
 app = FastAPI(
     title="NOVA API",
-    description="Neural Omni Vector Assistant",
+    description=(
+        "Neural Omni Vector Assistant backend API. "
+        "Use bearer authentication for protected account, conversation, "
+        "message, settings, and chat endpoints."
+    ),
     version="1.0.0",
     debug=debug_enabled,
     lifespan=lifespan,
@@ -69,6 +67,15 @@ app.include_router(
 )
 
 
+@app.middleware("http")
+async def log_unhandled_exception(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception:
+        logger.exception("Unhandled application exception.")
+        raise
+
+
 # ============================================================
 # SERVER STARTUP
 # ============================================================
@@ -79,4 +86,5 @@ if __name__ == "__main__":
         host=settings.host,
         port=settings.port,
         reload=debug_enabled,
+        log_config=None,
     )

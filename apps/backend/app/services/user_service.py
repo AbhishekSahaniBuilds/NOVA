@@ -8,6 +8,7 @@ from app.database import (
     user_operations,
     user_settings_operations,
 )
+from app.services import strip_provider_metadata
 
 
 def public_user(user):
@@ -41,7 +42,7 @@ async def update_user_profile(database, current_user, update_data):
                 }
 
         elif existing_user.get("error") != "User does not exist":
-            return existing_user
+            return strip_provider_metadata(existing_user)
 
         changes["username"] = username
 
@@ -64,7 +65,7 @@ async def update_user_profile(database, current_user, update_data):
         )
 
         if not password_response.get("success"):
-            return password_response
+            return strip_provider_metadata(password_response)
 
         if not password_response.get("is_valid"):
             return {
@@ -75,7 +76,7 @@ async def update_user_profile(database, current_user, update_data):
         hash_response = await hash_password(new_password)
 
         if not hash_response.get("success"):
-            return hash_response
+            return strip_provider_metadata(hash_response)
 
         changes["password_hash"] = hash_response["hashed_password"]
         password_changed = True
@@ -96,7 +97,7 @@ async def update_user_profile(database, current_user, update_data):
     )
 
     if not result.get("success"):
-        return result
+        return strip_provider_metadata(result)
 
     return {
         "success": True,

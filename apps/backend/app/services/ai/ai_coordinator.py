@@ -94,19 +94,6 @@ def _fit_chat_messages(
     latest_user_tokens = _estimate_message_tokens(latest_user_message)
     minimum_required = system_tokens + latest_user_tokens
 
-    logger.info(
-        (
-            "Chat token estimate before history trimming: "
-            "system=%s, latest_user=%s, input_budget=%s, "
-            "system_chars=%s, latest_user_chars=%s."
-        ),
-        system_tokens,
-        latest_user_tokens,
-        CHAT_INPUT_TOKEN_BUDGET,
-        len(system_prompt),
-        len(_serialize_for_token_estimation(latest_user_message)),
-    )
-
     if minimum_required > CHAT_INPUT_TOKEN_BUDGET:
         raise ValueError(
             "The system prompt and latest user message exceed the available "
@@ -135,17 +122,6 @@ def _fit_chat_messages(
         dropped_messages -= 1
 
     selected_messages.reverse()
-
-    logger.info(
-        (
-            "Chat context prepared. Estimated input tokens: %s/%s. "
-            "Retained messages: %s. Dropped messages: %s."
-        ),
-        used_tokens,
-        CHAT_INPUT_TOKEN_BUDGET,
-        len(selected_messages),
-        max(dropped_messages, 0),
-    )
 
     return selected_messages
 
@@ -228,13 +204,10 @@ async def generate_master_response(
                 "error": "Groq returned an unexpected tool call.",
             }
 
-        validated_calls, validation_error = validate_tool_calls(native_tool_calls)
+        validated_calls, _validation_error = validate_tool_calls(native_tool_calls)
 
         if validated_calls is None:
-            logger.warning(
-                "Rejected invalid native tool call: %s",
-                validation_error,
-            )
+            logger.warning("Rejected invalid native tool call.")
             return {
                 "provider": result.get("provider", "groq"),
                 "success": False,
@@ -409,7 +382,10 @@ async def generate_groq_response(
         return primary_result
 
     if not fallback_model or fallback_model == primary_model:
+        logger.error("Groq primary provider request failed.")
         return primary_result
+
+    logger.warning("Groq provider unavailable. Activating fallback.")
 
     fallback_result = await groq_service.groq_generate_response(
         client=client,
@@ -423,6 +399,8 @@ async def generate_groq_response(
 
     if fallback_result.get("success"):
         fallback_result["used_fallback"] = True
+    else:
+        logger.error("Groq fallback provider request failed.")
 
     return fallback_result
 
@@ -466,9 +444,6 @@ async def stream_main_ai_chat_response(
         return
 
     except groq_service.GroqRequestTooLargeError:
-        logger.exception(
-            "Groq rejected the chat request because it exceeded the TPM limit."
-        )
         raise RuntimeError(
             "Groq rejected this request because it exceeds the available token "
             "limit. Try a shorter message or a new conversation."
@@ -478,10 +453,12 @@ async def stream_main_ai_chat_response(
         if started:
             raise
 
-        logger.exception("Primary Groq streaming failed before producing content.")
+        logger.error("Primary Groq streaming failed before producing content.")
 
     if not fallback_model or fallback_model == primary_model:
         raise RuntimeError("Groq streaming generation failed.")
+
+    logger.warning("Primary Groq streaming unavailable. Activating fallback.")
 
     try:
         async for token in groq_service.groq_stream_response(
@@ -496,16 +473,13 @@ async def stream_main_ai_chat_response(
                 yield token
 
     except groq_service.GroqRequestTooLargeError:
-        logger.exception(
-            "Fallback Groq model also rejected the oversized chat request."
-        )
         raise RuntimeError(
             "Both Groq models rejected this request because it exceeds the "
             "available token limit. Try a shorter message or a new conversation."
         ) from None
 
     except Exception:
-        logger.exception("Fallback Groq streaming failed.")
+        logger.error("Fallback Groq streaming failed.")
         raise RuntimeError("Groq streaming generation failed.") from None
 
 

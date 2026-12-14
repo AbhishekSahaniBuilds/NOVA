@@ -1,4 +1,3 @@
-import logging
 from typing import Any
 
 from bson import ObjectId
@@ -14,8 +13,8 @@ from app.database.user_settings_operations import (
 from app.database.user_settings_operations import (
     update_user_settings as update_user_settings_operation,
 )
+from app.services import strip_provider_metadata
 
-logger = logging.getLogger(__name__)
 
 
 async def get_user_settings(
@@ -35,7 +34,7 @@ async def get_user_settings(
         )
 
         if not result.get("success"):
-            return result
+            return strip_provider_metadata(result)
 
         settings_document = result.get("user_settings")
 
@@ -54,7 +53,6 @@ async def get_user_settings(
         }
 
     except ValidationError:
-        logger.exception("Stored user settings failed validation.")
 
         return {
             "success": False,
@@ -62,7 +60,6 @@ async def get_user_settings(
         }
 
     except Exception:
-        logger.exception("Failed to retrieve user settings.")
 
         return {
             "success": False,
@@ -94,7 +91,7 @@ async def update_user_settings(
         )
 
         if not current_result.get("success"):
-            return current_result
+            return strip_provider_metadata(current_result)
 
         current_document = current_result.get("user_settings") or {}
 
@@ -122,7 +119,7 @@ async def update_user_settings(
         )
 
         if not result.get("success"):
-            return result
+            return strip_provider_metadata(result)
 
         updated_document = result.get("user_settings") or {}
 
@@ -137,10 +134,6 @@ async def update_user_settings(
         }
 
     except ValidationError as error:
-        logger.warning(
-            "User settings validation failed: %s",
-            error,
-        )
 
         return {
             "success": False,
@@ -148,7 +141,6 @@ async def update_user_settings(
         }
 
     except Exception:
-        logger.exception("Failed to update user settings.")
 
         return {
             "success": False,

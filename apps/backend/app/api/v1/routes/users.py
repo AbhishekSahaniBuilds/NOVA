@@ -33,7 +33,11 @@ def handle_user_service_error(result: dict):
     )
 
 
-@router.get("/me")
+@router.get(
+    "/me",
+    summary="Get the current user",
+    description="Retrieve public profile information for the authenticated user.",
+)
 async def get_user(
     current_user: dict = Depends(get_current_user),
 ):
@@ -48,7 +52,11 @@ async def get_user(
     }
 
 
-@router.patch("/me")
+@router.patch(
+    "/me",
+    summary="Update the current user",
+    description="Partially update the authenticated user's username or password.",
+)
 async def update_user(
     request: Request,
     body: user_schema.UpdateUserSchema,
@@ -68,7 +76,11 @@ async def update_user(
     return response
 
 
-@router.delete("/me")
+@router.delete(
+    "/me",
+    summary="Delete the current user",
+    description="Delete the authenticated user and associated persisted data.",
+)
 async def delete_user(
     request: Request,
     current_user: dict = Depends(get_current_user),

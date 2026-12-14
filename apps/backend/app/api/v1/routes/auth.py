@@ -46,7 +46,17 @@ def clear_refresh_cookie(response: Response) -> None:
     )
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    response_model=auth.RegisterResponse,
+    summary="Register a NOVA user",
+    description="Create a new user account and initialize its context and settings.",
+    responses={
+        409: {"description": "The username is already in use."},
+        503: {"description": "A database operation failed."},
+    },
+)
 async def register_user(
     request: Request,
     body: auth.RegisterUserSchema,
@@ -94,7 +104,17 @@ async def register_user(
     }
 
 
-@router.post("/login", status_code=status.HTTP_200_OK)
+@router.post(
+    "/login",
+    status_code=status.HTTP_200_OK,
+    response_model=auth.LoginResponse,
+    summary="Log in a NOVA user",
+    description="Validate credentials and issue an access token plus a refresh cookie.",
+    responses={
+        401: {"description": "Credentials are invalid."},
+        503: {"description": "A database operation failed."},
+    },
+)
 async def login_user(
     request: Request,
     response: Response,
@@ -154,7 +174,17 @@ async def login_user(
     }
 
 
-@router.post("/refresh", status_code=status.HTTP_200_OK)
+@router.post(
+    "/refresh",
+    status_code=status.HTTP_200_OK,
+    response_model=auth.RefreshResponse,
+    summary="Refresh the access token",
+    description="Use the authenticated refresh cookie to issue a new access token.",
+    responses={
+        401: {"description": "The refresh session is missing or invalid."},
+        503: {"description": "A database operation failed."},
+    },
+)
 async def refresh_access_token(
     request: Request,
     response: Response,
@@ -226,7 +256,17 @@ async def refresh_access_token(
     }
 
 
-@router.post("/logout", status_code=status.HTTP_200_OK)
+@router.post(
+    "/logout",
+    status_code=status.HTTP_200_OK,
+    response_model=auth.LogoutResponse,
+    summary="Log out the current session",
+    description="Invalidate the refresh session and clear the refresh cookie.",
+    responses={
+        401: {"description": "The refresh session is missing or invalid."},
+        503: {"description": "The logout operation failed."},
+    },
+)
 async def logout_user(
     request: Request,
     response: Response,

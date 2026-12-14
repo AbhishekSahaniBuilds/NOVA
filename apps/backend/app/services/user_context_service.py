@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from app.database import user_context_operations
 from app.database.models import UserContext
+from app.services import strip_provider_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +25,6 @@ def validate_user_context(context: Any) -> dict[str, Any] | None:
     try:
         return UserContext.model_validate(context).model_dump()
     except ValidationError:
-        logger.warning("Rejected invalid user context data.")
         return None
 
 
@@ -144,7 +144,6 @@ async def get_user_context(
 ) -> dict[str, Any]:
     if not isinstance(user_id, ObjectId):
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Invalid user ID.",
         }
@@ -155,17 +154,15 @@ async def get_user_context(
     )
 
     if not result.get("success"):
-        return result
+        return strip_provider_metadata(result)
 
     document = result.get("user_context") or {}
     context = validate_user_context(document.get("context", {}))
 
     if context is None:
-        logger.warning("Stored user context is invalid for user %s.", user_id)
         context = UserContext().model_dump()
 
     return {
-        "provider": "mongodb",
         "success": True,
         "user_id": user_id,
         "user_context": context,
@@ -181,7 +178,6 @@ async def update_user_context(
 
     if validated_context is None:
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Invalid user context.",
         }
@@ -193,12 +189,11 @@ async def update_user_context(
     )
 
     if not result.get("success"):
-        return result
+        return strip_provider_metadata(result)
 
     document = result.get("user_context") or {}
 
     return {
-        "provider": "mongodb",
         "success": True,
         "user_id": user_id,
         "user_context": validate_user_context(document.get("context", {}))
@@ -225,14 +220,15 @@ async def delete_user_context(
 ) -> dict[str, Any]:
     if not isinstance(user_id, ObjectId):
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Invalid user ID.",
         }
 
-    return await user_context_operations.delete_user_context(
-        database=database,
-        user_id=user_id,
+    return strip_provider_metadata(
+        await user_context_operations.delete_user_context(
+            database=database,
+            user_id=user_id,
+        )
     )
 
 
@@ -245,7 +241,6 @@ async def process_context_update(
 
     if proposed is None:
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "SecondaryAI proposed an invalid context structure.",
         }
@@ -253,7 +248,7 @@ async def process_context_update(
     current_result = await get_user_context(database, user_id)
 
     if not current_result.get("success"):
-        return current_result
+        return strip_provider_metadata(current_result)
 
     existing = current_result["user_context"]
 
@@ -264,16 +259,12 @@ async def process_context_update(
 
     if merged_context is None:
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to merge user context.",
         }
 
     if merged_context == existing:
-        logger.info("No new user context to save for user %s.", user_id)
-
         return {
-            "provider": "mongodb",
             "success": True,
             "updated": False,
             "user_id": user_id,
@@ -289,7 +280,7 @@ async def process_context_update(
     if result.get("success"):
         result["updated"] = True
 
-    return result
+    return strip_provider_metadata(result)
 
 
 async def extract_user_context(
@@ -321,17 +312,13 @@ async def extract_user_context(
             "user_context": validated,
         }
 
-    except (json.JSONDecodeError, TypeError, ValueError, ValidationError) as error:
-        logger.warning("User context extraction failed: %s", error)
-
+    except (json.JSONDecodeError, TypeError, ValueError, ValidationError):
         return {
             "success": False,
             "error": "Failed to extract valid user context.",
         }
 
     except Exception:
-        logger.exception("Unexpected error during user context extraction.")
-
         return {
             "success": False,
             "error": "User context extraction failed.",

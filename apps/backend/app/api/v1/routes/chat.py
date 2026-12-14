@@ -47,7 +47,14 @@ def encode_sse(data: dict) -> str:
     return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-@router.post("/")
+@router.post(
+    "/",
+    summary="Chat with NOVA",
+    description=(
+        "Send a prompt to NOVA, approve or deny proposed tools, "
+        "and receive a JSON or streaming response."
+    ),
+)
 async def chat(
     prompt: UserPrompt,
     request: Request,
@@ -151,9 +158,6 @@ async def chat(
                         )
                     )
 
-                    if not timestamp_result.get("success"):
-                        logger.warning("Failed to update conversation timestamp.")
-
                     yield encode_sse(
                         {
                             "type": "done",
@@ -165,8 +169,6 @@ async def chat(
                     )
 
                 except Exception:
-                    logger.exception("Chat stream failed.")
-
                     yield encode_sse(
                         {
                             "type": "error",
@@ -203,10 +205,6 @@ async def chat(
         )
 
         if not response.get("success"):
-            logger.error(
-                "Chat processing failed: %s",
-                response.get("error"),
-            )
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Unable to process your message.",
@@ -253,9 +251,6 @@ async def chat(
             current_user=current_user,
             conversation_id=prompt.conversation_id,
         )
-
-        if not timestamp_result.get("success"):
-            logger.warning("Failed to update conversation timestamp.")
 
         return {
             "success": True,

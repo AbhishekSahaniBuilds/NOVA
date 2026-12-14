@@ -6,7 +6,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DatabaseModel(BaseModel):
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+        populate_by_name=True,
+        extra="ignore",
+    )
 
 
 # =============================User===================================
@@ -42,7 +46,12 @@ class MessagesDatabaseModel(DatabaseModel):
 
 # =============================UserContext===================================
 class UserContext(BaseModel):
-    communication: dict[str, Any] = Field(default_factory=dict)
+    model_config = ConfigDict(extra="forbid")
+
+    communication: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Communication preferences or style.",
+    )
     interests: list[str] = Field(default_factory=list)
     skills: list[str] = Field(default_factory=list)
     goals: list[str] = Field(default_factory=list)
@@ -60,20 +69,28 @@ class UserContextDatabaseModel(DatabaseModel):
 
 
 class ChatSettingsModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     save_history: bool = True
     code_highlighting: bool = True
 
 
 class NotificationSettingsModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     enabled: bool = True
     task_completion: bool = True
 
 
 class PrivacySettingsModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     personalization: bool = True
 
 
 class UserSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     chat: ChatSettingsModel = Field(default_factory=ChatSettingsModel)
     notifications: NotificationSettingsModel = Field(
         default_factory=NotificationSettingsModel

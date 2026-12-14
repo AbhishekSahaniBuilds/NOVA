@@ -5,7 +5,11 @@ from app.core.config import settings
 router = APIRouter()
 
 
-@router.get("/")
+@router.get(
+    "/",
+    summary="Check backend health",
+    description="Report application status and connectivity for required services.",
+)
 async def health_check(request: Request):
     mongodb_status = (
         "connected"

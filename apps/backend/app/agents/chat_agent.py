@@ -7,6 +7,7 @@ from bson import ObjectId
 from app.database.models import UserSettings
 from app.database.user_settings_operations import get_user_settings
 from app.models.prompt import ToolApproval
+from app.services import strip_provider_metadata
 from app.services.ai import ai_coordinator
 from app.services.user_context_service import (
     extract_user_context,
@@ -63,10 +64,6 @@ async def _load_personalization_enabled(
         settings_result = await get_user_settings(database, user_id)
 
         if not settings_result.get("success"):
-            logger.warning(
-                "Could not retrieve user settings: %s",
-                settings_result.get("error"),
-            )
             return False
 
         settings_document = settings_result.get("user_settings")
@@ -79,7 +76,6 @@ async def _load_personalization_enabled(
         return settings.privacy.personalization
 
     except Exception:
-        logger.exception("Failed to load personalization preference.")
         return False
 
 
@@ -99,11 +95,6 @@ async def _load_user_context(
 
     if context_result.get("success"):
         return context_result.get("user_context", {})
-
-    logger.warning(
-        "Could not retrieve user context: %s",
-        context_result.get("error"),
-    )
 
     return {}
 
@@ -134,8 +125,7 @@ async def _update_secondary_context(
 
         if not extraction_result.get("success"):
             logger.warning(
-                "SecondaryAI context extraction skipped: %s",
-                extraction_result.get("error"),
+                "SecondaryAI context extraction failed; preserving existing user context."
             )
             return
 
@@ -146,15 +136,12 @@ async def _update_secondary_context(
         )
 
         if save_result.get("success"):
-            logger.info("User context updated for user %s.", user_id)
-        else:
-            logger.warning(
-                "User context persistence failed: %s",
-                save_result.get("error"),
-            )
+            return
 
     except Exception:
-        logger.exception("SecondaryAI context update failed.")
+        logger.warning(
+            "SecondaryAI context update failed; preserving existing user context."
+        )
 
 
 async def stream_chat(
@@ -240,7 +227,6 @@ async def process_chat(
     try:
         if not isinstance(content, str) or not content.strip():
             return {
-                "provider": "groq",
                 "success": False,
                 "error": "Message content cannot be empty.",
             }
@@ -248,29 +234,22 @@ async def process_chat(
         if tool_approval is not None:
             if not control_mode:
                 return {
-                    "provider": "groq",
                     "success": False,
                     "error": "Tool approval is only available in control mode.",
                 }
 
             requested_calls = [call.model_dump() for call in tool_approval.tool_calls]
 
-            approved_calls, validation_error = validate_tool_calls(requested_calls)
+            approved_calls, _validation_error = validate_tool_calls(requested_calls)
 
             if approved_calls is None:
-                logger.warning(
-                    "Rejected invalid approved tool call: %s",
-                    validation_error,
-                )
                 return {
-                    "provider": "groq",
                     "success": False,
                     "error": "The approved action is invalid.",
                 }
 
             if tool_approval.decision == "denied":
                 return {
-                    "provider": "groq",
                     "success": True,
                     "content": "Understood. I won't do that.",
                     "tool_calls": [],
@@ -279,7 +258,6 @@ async def process_chat(
                 }
 
             return {
-                "provider": "groq",
                 "success": True,
                 "content": ai_coordinator.build_approved_action_message(approved_calls),
                 "tool_calls": approved_calls,
@@ -319,7 +297,7 @@ async def process_chat(
             raise TypeError("AI coordinator returned an invalid response.")
 
         if not response.get("success"):
-            return response
+            return strip_provider_metadata(response)
 
         response.setdefault("pending_tool_calls", [])
         response.setdefault("approval_required", False)
@@ -341,13 +319,12 @@ async def process_chat(
                 personalization_enabled=personalization_enabled,
             )
 
-        return response
+        return strip_provider_metadata(response)
 
     except Exception:
         logger.exception("Chat processing failed.")
 
         return {
-            "provider": "groq",
             "success": False,
             "error": "NOVA encountered an error while processing your message.",
         }

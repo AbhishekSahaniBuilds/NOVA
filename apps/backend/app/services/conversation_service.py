@@ -1,12 +1,11 @@
-import logging
 
 from bson import ObjectId
 
 from app.api.v1.schemas.conversations import CreateConversationSchema
 from app.database import conversation_operations, message_operations
 from app.database.models import ConversationsDatabaseModel
+from app.services import strip_provider_metadata
 
-logger = logging.getLogger(__name__)
 
 
 def serialize_conversation(conversation: dict) -> dict:
@@ -38,10 +37,9 @@ async def create_conversation(
             conversation_data=conversation_document,
         )
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to create conversation")
         return {
             "success": False,
             "error": "Failed to create conversation",
@@ -58,7 +56,6 @@ async def get_conversation(
 
         if object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
@@ -72,12 +69,10 @@ async def get_conversation(
         if result.get("success"):
             result["conversation"] = serialize_conversation(result["conversation"])
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to retrieve conversation")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to retrieve conversation",
         }
@@ -103,12 +98,10 @@ async def get_user_conversations(
                 for conversation in result["conversations"]
             ]
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to retrieve user conversations")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to retrieve conversations",
         }
@@ -125,14 +118,12 @@ async def update_conversation(
 
         if object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
 
         if not update_data:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "No update data provided",
             }
@@ -147,12 +138,10 @@ async def update_conversation(
         if result.get("success"):
             result["conversation"] = serialize_conversation(result["conversation"])
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to update conversation")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to update conversation",
         }
@@ -168,21 +157,20 @@ async def update_conversation_timestamp(
 
         if object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
 
-        return await conversation_operations.update_conversation_timestamp(
-            database=database,
-            conversation_id=object_id,
-            user_id=current_user["_id"],
+        return strip_provider_metadata(
+            await conversation_operations.update_conversation_timestamp(
+                database=database,
+                conversation_id=object_id,
+                user_id=current_user["_id"],
+            )
         )
 
     except Exception:
-        logger.exception("Failed to update conversation timestamp")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to update conversation timestamp",
         }
@@ -198,7 +186,6 @@ async def delete_conversation(
 
         if object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
@@ -210,7 +197,7 @@ async def delete_conversation(
         )
 
         if not conversation_response.get("success"):
-            return conversation_response
+            return strip_provider_metadata(conversation_response)
 
         message_response = await message_operations.delete_conversation_messages(
             database=database,
@@ -220,7 +207,6 @@ async def delete_conversation(
 
         if not message_response.get("success"):
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Failed to delete conversation messages",
                 "cleanup_error": message_response.get("error"),
@@ -234,7 +220,6 @@ async def delete_conversation(
 
         if not result.get("success"):
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Messages were deleted, but conversation deletion failed",
                 "deleted_messages": message_response.get("deleted_count", 0),
@@ -243,12 +228,10 @@ async def delete_conversation(
 
         result["deleted_messages"] = message_response.get("deleted_count", 0)
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to delete conversation")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to delete conversation",
         }
@@ -256,15 +239,15 @@ async def delete_conversation(
 
 async def delete_user_conversations(database, current_user: dict):
     try:
-        return await conversation_operations.delete_user_conversations(
-            database=database,
-            user_id=current_user["_id"],
+        return strip_provider_metadata(
+            await conversation_operations.delete_user_conversations(
+                database=database,
+                user_id=current_user["_id"],
+            )
         )
 
     except Exception:
-        logger.exception("Failed to delete user conversations")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to delete user conversations",
         }

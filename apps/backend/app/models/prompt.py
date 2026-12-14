@@ -8,7 +8,9 @@ from app.models.main_ai_response import ToolCall
 class ChatMessage(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    role: Literal["user", "assistant"]
+    role: Literal["user", "assistant"] = Field(
+        description="Speaker role in the chat history.",
+    )
     content: str = Field(
         min_length=1,
         max_length=12000,
@@ -25,20 +27,32 @@ class ChatMessage(BaseModel):
 class ToolApproval(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    decision: Literal["approved", "denied"]
-    tool_calls: list[ToolCall] = Field(min_length=1)
+    decision: Literal["approved", "denied"] = Field(
+        description="Whether the proposed tool calls may execute.",
+    )
+    tool_calls: list[ToolCall] = Field(
+        min_length=1,
+        description="Tool calls awaiting approval.",
+    )
 
 
 class UserPrompt(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    conversation_id: str
+    conversation_id: str = Field(
+        min_length=1,
+        description="ID of the conversation receiving this prompt.",
+        examples=["507f1f77bcf86cd799439011"],
+    )
     content: str = Field(
         min_length=1,
         max_length=12000,
     )
 
-    control_mode: bool = False
+    control_mode: bool = Field(
+        default=False,
+        description="Enable tool-oriented control mode.",
+    )
 
     tool_approval: ToolApproval | None = None
 

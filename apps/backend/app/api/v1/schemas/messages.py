@@ -4,8 +4,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CreateMessageSchema(BaseModel):
-    role: Literal["user", "assistant", "system"]
-    content: str = Field(min_length=1, max_length=12000)
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["user", "assistant", "system"] = Field(
+        description="Speaker role for the message.",
+    )
+    content: str = Field(
+        min_length=1,
+        max_length=12000,
+        description="Message text.",
+        examples=["Help me plan a weekly schedule."],
+    )
 
     @field_validator("content")
     @classmethod
@@ -18,7 +27,11 @@ class CreateMessageSchema(BaseModel):
 class UpdateMessageSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    content: str = Field(min_length=1, max_length=12000)
+    content: str = Field(
+        min_length=1,
+        max_length=12000,
+        description="Replacement message text.",
+    )
 
     @field_validator("content")
     @classmethod

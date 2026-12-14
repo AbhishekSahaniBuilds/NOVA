@@ -35,7 +35,6 @@ def _is_request_too_large_error(error: Exception) -> bool:
 
 async def connect_to_groq() -> dict[str, Any]:
     if not settings.groq_api_key:
-        logger.error("GROQ_API_KEY is not configured.")
         return {
             "provider": "groq",
             "success": False,
@@ -52,7 +51,6 @@ async def connect_to_groq() -> dict[str, Any]:
         }
 
     except Exception:
-        logger.exception("Failed to initialize Groq.")
         return {
             "provider": "groq",
             "success": False,
@@ -170,9 +168,8 @@ async def groq_generate_response(
     except Exception as error:
         if _is_request_too_large_error(error):
             logger.warning(
-                "Groq rejected an oversized request using model %s: %s",
+                "Groq rejected an oversized request using model %s.",
                 model,
-                error,
             )
             return {
                 "provider": "groq",
@@ -185,7 +182,6 @@ async def groq_generate_response(
                 ),
             }
 
-        logger.exception("Groq generation failed using model %s.", model)
         return {
             "provider": "groq",
             "model": model,
@@ -241,18 +237,13 @@ async def groq_stream_response(
     except Exception as error:
         if _is_request_too_large_error(error):
             logger.warning(
-                "Groq rejected an oversized streaming request using model %s: %s",
+                "Groq rejected an oversized streaming request using model %s.",
                 model,
-                error,
             )
             raise GroqRequestTooLargeError(
                 "Groq rejected the request because it exceeded its token/request limit."
             ) from error
 
-        logger.exception(
-            "Groq streaming generation failed using model %s.",
-            model,
-        )
         raise
 
 
@@ -277,7 +268,6 @@ async def groq_get_model_list(
         }
 
     except Exception:
-        logger.exception("Failed to retrieve Groq models.")
         return {
             "provider": "groq",
             "success": False,

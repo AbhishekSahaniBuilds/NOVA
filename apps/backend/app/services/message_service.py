@@ -1,12 +1,11 @@
-import logging
 
 from bson import ObjectId
 
 from app.api.v1.schemas.messages import CreateMessageSchema
 from app.database import message_operations
 from app.database.models import MessagesDatabaseModel
+from app.services import strip_provider_metadata
 
-logger = logging.getLogger(__name__)
 
 
 def serialize_message(message: dict) -> dict:
@@ -35,7 +34,6 @@ async def create_message(
 
         if conversation_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
@@ -52,12 +50,10 @@ async def create_message(
             message_data=message_document,
         )
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to create message")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to create message",
         }
@@ -75,14 +71,12 @@ async def get_message(
 
         if conversation_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
 
         if message_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid message ID",
             }
@@ -97,12 +91,10 @@ async def get_message(
         if result.get("success"):
             result["message"] = serialize_message(result["message"])
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to retrieve message")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to retrieve message",
         }
@@ -120,14 +112,12 @@ async def get_conversation_messages(
 
         if conversation_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
 
         if skip < 0 or limit < 1 or limit > 100:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid pagination parameters",
             }
@@ -145,12 +135,10 @@ async def get_conversation_messages(
                 serialize_message(message) for message in result["messages"]
             ]
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to retrieve conversation messages")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to retrieve messages",
         }
@@ -169,21 +157,18 @@ async def update_message(
 
         if conversation_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
 
         if message_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid message ID",
             }
 
         if not update_data:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "No update data provided",
             }
@@ -199,12 +184,10 @@ async def update_message(
         if result.get("success"):
             result["message"] = serialize_message(result["message"])
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to update message")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to update message",
         }
@@ -222,14 +205,12 @@ async def delete_message(
 
         if conversation_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
 
         if message_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid message ID",
             }
@@ -241,12 +222,10 @@ async def delete_message(
             user_id=current_user["_id"],
         )
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to delete message")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to delete message",
         }
@@ -262,7 +241,6 @@ async def delete_conversation_messages(
 
         if conversation_object_id is None:
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid conversation ID",
             }
@@ -273,12 +251,10 @@ async def delete_conversation_messages(
             user_id=current_user["_id"],
         )
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to delete conversation messages")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to delete conversation messages",
         }
@@ -294,12 +270,10 @@ async def delete_user_messages(
             user_id=current_user["_id"],
         )
 
-        return result
+        return strip_provider_metadata(result)
 
     except Exception:
-        logger.exception("Failed to delete user messages")
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Failed to delete user messages",
         }

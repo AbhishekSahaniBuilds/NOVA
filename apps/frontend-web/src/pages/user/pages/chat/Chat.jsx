@@ -433,6 +433,7 @@ function Chat() {
             className={styles.sendBtn}
             disabled={sending || loading || !message.trim()}
             aria-label="Send message"
+            type="submit"
           >
             <SendHorizontal size={19} />
           </HighlightButton>

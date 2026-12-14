@@ -16,6 +16,7 @@ from app.database import (
     user_operations,
     user_settings_operations,
 )
+from app.services import strip_provider_metadata
 
 
 async def register_user(database, user_raw_data: RegisterUserSchema):
@@ -26,19 +27,17 @@ async def register_user(database, user_raw_data: RegisterUserSchema):
 
     if existing_user.get("success"):
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Username already exists",
         }
 
     if existing_user.get("error") != "User does not exist":
-        return existing_user
+        return strip_provider_metadata(existing_user)
 
     password_response = await hash_password(user_raw_data.password)
 
     if not password_response.get("success"):
         return {
-            "provider": "mongodb",
             "success": False,
             "error": password_response.get("error"),
         }
@@ -59,7 +58,7 @@ async def register_user(database, user_raw_data: RegisterUserSchema):
     )
 
     if not response.get("success"):
-        return response
+        return strip_provider_metadata(response)
 
     context_data = models.UserContextDatabaseModel(
         user_id=response["user_id"],
@@ -75,7 +74,6 @@ async def register_user(database, user_raw_data: RegisterUserSchema):
     )
 
     return {
-        "provider": "mongodb",
         "success": True,
         "user_id": response["user_id"],
         "message": "User registered successfully",
@@ -91,12 +89,11 @@ async def login_user(database, user_raw_data: LoginUserSchema):
     if not user_response.get("success"):
         if user_response.get("error") == "User does not exist":
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "Invalid username or password",
             }
 
-        return user_response
+        return strip_provider_metadata(user_response)
 
     user = user_response["user"]
 
@@ -106,11 +103,10 @@ async def login_user(database, user_raw_data: LoginUserSchema):
     )
 
     if not password_response.get("success"):
-        return password_response
+        return strip_provider_metadata(password_response)
 
     if not password_response.get("is_valid"):
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "Invalid username or password",
         }
@@ -119,7 +115,7 @@ async def login_user(database, user_raw_data: LoginUserSchema):
         new_password_response = await hash_password(user_raw_data.password)
 
         if not new_password_response.get("success"):
-            return new_password_response
+            return strip_provider_metadata(new_password_response)
 
         update_response = await user_operations.update_user(
             database=database,
@@ -130,7 +126,7 @@ async def login_user(database, user_raw_data: LoginUserSchema):
         )
 
         if not update_response.get("success"):
-            return update_response
+            return strip_provider_metadata(update_response)
 
     token_version = user.get("token_version", 0)
 
@@ -140,7 +136,7 @@ async def login_user(database, user_raw_data: LoginUserSchema):
     )
 
     if not access_response.get("success"):
-        return access_response
+        return strip_provider_metadata(access_response)
 
     refresh_response = create_refresh_token(
         str(user["_id"]),
@@ -148,10 +144,9 @@ async def login_user(database, user_raw_data: LoginUserSchema):
     )
 
     if not refresh_response.get("success"):
-        return refresh_response
+        return strip_provider_metadata(refresh_response)
 
     return {
-        "provider": "mongodb",
         "success": True,
         "user_id": str(user["_id"]),
         "tokens": {
@@ -170,7 +165,6 @@ async def refresh_access_token(database, refresh_token: str):
 
     if not token_response.get("success"):
         return {
-            "provider": "mongodb",
             "success": False,
             "error": token_response.get("error"),
         }
@@ -186,12 +180,11 @@ async def refresh_access_token(database, refresh_token: str):
     if not user_response.get("success"):
         if user_response.get("error") == "User does not exist":
             return {
-                "provider": "mongodb",
                 "success": False,
                 "error": "User session is no longer valid",
             }
 
-        return user_response
+        return strip_provider_metadata(user_response)
 
     user = user_response["user"]
 
@@ -200,7 +193,6 @@ async def refresh_access_token(database, refresh_token: str):
 
     if type(current_version) is not int or token_version != current_version:
         return {
-            "provider": "mongodb",
             "success": False,
             "error": "User session is no longer valid",
         }
@@ -211,10 +203,9 @@ async def refresh_access_token(database, refresh_token: str):
     )
 
     if not access_response.get("success"):
-        return access_response
+        return strip_provider_metadata(access_response)
 
     return {
-        "provider": "mongodb",
         "success": True,
         "tokens": {
             "access_token": access_response["access_token"],
@@ -230,10 +221,9 @@ async def logout_user(database, user_id: ObjectId):
     )
 
     if not response.get("success"):
-        return response
+        return strip_provider_metadata(response)
 
     return {
-        "provider": "mongodb",
         "success": True,
         "message": "Logged out successfully",
     }

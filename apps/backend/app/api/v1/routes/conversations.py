@@ -64,7 +64,13 @@ def get_database(request: Request):
     return database
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a conversation",
+    description="Create a new conversation for the authenticated user.",
+    responses={400: {"description": "The request data is invalid."}, 503: {"description": "Database unavailable."}},
+)
 async def create_conversation(
     request: Request,
     body: conversations_schema.CreateConversationSchema,
@@ -87,7 +93,11 @@ async def create_conversation(
     }
 
 
-@router.get("/")
+@router.get(
+    "/",
+    summary="List conversations",
+    description="List the authenticated user's conversations, ordered from most recently updated.",
+)
 async def get_all_conversations(
     request: Request,
     skip: int = Query(default=0, ge=0),
@@ -114,7 +124,11 @@ async def get_all_conversations(
     }
 
 
-@router.get("/{conversation_id}")
+@router.get(
+    "/{conversation_id}",
+    summary="Get a conversation",
+    description="Retrieve one conversation owned by the authenticated user.",
+)
 async def get_conversation(
     request: Request,
     conversation_id: str,
@@ -137,7 +151,11 @@ async def get_conversation(
     }
 
 
-@router.patch("/{conversation_id}")
+@router.patch(
+    "/{conversation_id}",
+    summary="Update a conversation",
+    description="Partially update a conversation title or archive status.",
+)
 async def update_conversation(
     request: Request,
     conversation_id: str,
@@ -170,7 +188,11 @@ async def update_conversation(
     }
 
 
-@router.delete("/{conversation_id}")
+@router.delete(
+    "/{conversation_id}",
+    summary="Delete a conversation",
+    description="Delete a conversation and its messages for the authenticated user.",
+)
 async def delete_conversation(
     request: Request,
     conversation_id: str,
