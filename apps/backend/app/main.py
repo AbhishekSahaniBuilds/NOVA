@@ -1,12 +1,11 @@
 import logging
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import Request
 
 from app.core.config import settings
-from app.core.logging_config import configure_logging
+from app.core.logging_config import LOGGING_CONFIG, configure_logging
 
 configure_logging()
 
@@ -27,11 +26,7 @@ debug_enabled = settings.debug and settings.app_env.strip().lower() in {
 
 app = FastAPI(
     title="NOVA API",
-    description=(
-        "Neural Omni Vector Assistant backend API. "
-        "Use bearer authentication for protected account, conversation, "
-        "message, settings, and chat endpoints."
-    ),
+    description=("Neural Omni Vector Assistant backend server. "),
     version="1.0.0",
     debug=debug_enabled,
     lifespan=lifespan,
@@ -86,5 +81,5 @@ if __name__ == "__main__":
         host=settings.host,
         port=settings.port,
         reload=debug_enabled,
-        log_config=None,
+        log_config=LOGGING_CONFIG,
     )

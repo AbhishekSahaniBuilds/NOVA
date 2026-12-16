@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 
 from app.core.security import hash_password, verify_password
@@ -9,6 +10,8 @@ from app.database import (
     user_settings_operations,
 )
 from app.services import strip_provider_metadata
+
+logger = logging.getLogger(__name__)
 
 
 def public_user(user):
@@ -105,8 +108,27 @@ async def update_user_profile(database, current_user, update_data):
     }
 
 
-async def delete_user_profile(database, user):
+async def delete_user_profile(database, user, current_password: str):
     user_id = user["_id"]
+
+    if not current_password:
+        return {
+            "success": False,
+            "error": "Current password is required",
+        }
+
+    password_response = await verify_password(
+        password=current_password,
+        password_hash=user["password_hash"],
+    )
+    if not password_response.get("success"):
+        return strip_provider_metadata(password_response)
+
+    if not password_response.get("is_valid"):
+        return {
+            "success": False,
+            "error": "Current password is incorrect",
+        }
 
     async def delete_profile_transaction(session):
         message_response = await message_operations.delete_user_messages(
@@ -164,11 +186,11 @@ async def delete_user_profile(database, user):
                 delete_profile_transaction
             )
 
-    except Exception as error:
+    except Exception:
+        logger.exception("Failed to delete user profile and associated data.")
         return {
             "success": False,
             "error": "User cleanup failed",
-            "cleanup_error": str(error),
         }
 
     return {

@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useState,
 } from "react";
@@ -12,8 +10,7 @@ import {
   getUserSettings,
   updateUserSettings,
 } from "../services/userSettingsService.js";
-
-const UserSettingsContext = createContext(null);
+import { UserSettingsContext } from "./UserSettingsContext.js";
 
 export function UserSettingsProvider({ children }) {
   const [settings, setSettings] = useState(null);
@@ -105,14 +102,3 @@ export function UserSettingsProvider({ children }) {
   );
 }
 
-export function useUserSettings() {
-  const context = useContext(UserSettingsContext);
-
-  if (!context) {
-    throw new Error(
-      "useUserSettings must be used inside UserSettingsProvider.",
-    );
-  }
-
-  return context;
-}

@@ -10,11 +10,12 @@ from app.database.models import UserContext, UserContextDatabaseModel
 logger = logging.getLogger(__name__)
 
 
-async def create_user_context(database, context: UserContextDatabaseModel):
+async def create_user_context(database, context: UserContextDatabaseModel, session=None):
     try:
         context_document = context.model_dump(by_alias=True)
         result = await get_user_context_collection(database).insert_one(
-            context_document
+            context_document,
+            session=session,
         )
 
         return {

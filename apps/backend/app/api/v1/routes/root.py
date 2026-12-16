@@ -10,7 +10,7 @@ async def favicon():
 
 @router.get(
     "/",
-    summary="Describe the NOVA API",
+    summary="Describe the NOVA API v1",
     description="Return basic API metadata and links to health and documentation.",
 )
 async def root():

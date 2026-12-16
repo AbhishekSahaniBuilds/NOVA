@@ -14,6 +14,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import novaIcon from "../../../../../packages/brand-assets/icons/web/generated/32x32.png";
 import { UserSettingsProvider } from "../../contexts/UserSettingsContext.jsx";
+import { getCachedUser } from "../../services/authService.js";
 import styles from "./MainLayout.module.css";
 
 const MOBILE_QUERY = "(max-width: 768px)";
@@ -162,6 +163,8 @@ function MainLayout() {
   const title = getPageTitle(normalizedPath);
   const navigation = getNavigation(lastChat);
 
+  const user = getCachedUser();
+
   return (
     <UserSettingsProvider>
       <div className={styles.appLayout}>
@@ -245,7 +248,9 @@ function MainLayout() {
               </div>
 
               <div className={styles.profileInfo}>
-                <span className={styles.profileName}>Abhishek</span>
+                <span className={styles.profileName}>
+                  {user?.username ?? ""}
+                </span>
                 <span className={styles.profileDescription}>
                   Personal workspace
                 </span>

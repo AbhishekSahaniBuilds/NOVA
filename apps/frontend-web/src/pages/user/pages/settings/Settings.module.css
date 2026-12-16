@@ -516,3 +516,211 @@
     transition: none;
   }
 }
+
+.dangerZone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+}
+
+.dangerInformation {
+  min-width: 0;
+}
+
+.dangerInformation h3 {
+  margin: 0;
+  color: #f08a91;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dangerInformation p {
+  max-width: 580px;
+  margin: 7px 0 0;
+  color: #978ca4;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.deleteButton,
+.cancelDeleteButton,
+.confirmDeleteButton {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.deleteButton {
+  flex-shrink: 0;
+  color: #f08a91;
+  background: rgba(120, 35, 48, 0.14);
+  border: 1px solid #713743;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: rgba(150, 45, 60, 0.22);
+  border-color: #a34b5b;
+}
+
+.deleteButton:disabled,
+.cancelDeleteButton:disabled,
+.confirmDeleteButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dialogOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 4, 9, 0.76);
+  backdrop-filter: blur(5px);
+}
+
+.deleteDialog {
+  width: 100%;
+  max-width: 430px;
+  padding: 25px;
+  color: #e9e2f3;
+  background: #14111d;
+  border: 1px solid #49313e;
+  border-radius: 13px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.45);
+}
+
+.deleteDialogIcon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 17px;
+  color: #f08a91;
+  background: rgba(120, 35, 48, 0.2);
+  border: 1px solid #713743;
+  border-radius: 10px;
+}
+
+.deleteDialog h2 {
+  margin: 0;
+  color: #f1eaf5;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.deleteDialog > p {
+  margin: 10px 0 20px;
+  color: #a99db7;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.deleteConfirmationField {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #c7bdcf;
+  font-size: 12px;
+}
+
+.deleteConfirmationField strong {
+  color: #f08a91;
+  letter-spacing: 0.04em;
+}
+
+.deleteConfirmationField input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  color: #eae4f2;
+  background: #0d0b16;
+  border: 1px solid #49313e;
+  border-radius: 7px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+}
+
+.deleteConfirmationField input:focus {
+  border-color: #b65a68;
+}
+
+.deleteConfirmationField input::placeholder {
+  color: #71697d;
+}
+
+.deleteError {
+  margin-top: 12px;
+  color: #f08a91;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.deleteDialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.cancelDeleteButton {
+  color: #b8adca;
+  background: transparent;
+  border: 1px solid #40354f;
+}
+
+.cancelDeleteButton:hover:not(:disabled) {
+  background: #1d1828;
+  border-color: #68527f;
+}
+
+.confirmDeleteButton {
+  color: #fff;
+  background: #8d3545;
+  border: 1px solid #b65364;
+}
+
+.confirmDeleteButton:hover:not(:disabled) {
+  background: #a13e50;
+}
+
+@media (max-width: 700px) {
+  .dangerZone {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .deleteButton {
+    width: 100%;
+  }
+
+  .deleteDialog {
+    padding: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deleteButton,
+  .cancelDeleteButton,
+  .confirmDeleteButton {
+    transition: none;
+  }
+}

@@ -6,9 +6,9 @@
   height: 44px;
   padding: 0 18px;
   border-radius: 8px;
-  border: 1px solid var(--home-border, #282538);
-  background: var(--home-surface, #14131f);
-  color: var(--home-text, #f5f3ff);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -21,6 +21,6 @@
 }
 
 .button:hover {
-  border-color: var(--home-accent, #a78bfa);
+  border-color: var(--accent-primary);
   transform: translateY(-1px);
 }

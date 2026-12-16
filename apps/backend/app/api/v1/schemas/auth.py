@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.api.v1.schemas.common import Password
+
 
 class RegisterUserSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -10,9 +12,7 @@ class RegisterUserSchema(BaseModel):
         description="Unique username for the account.",
         examples=["nova_user"],
     )
-    password: str = Field(
-        min_length=8,
-        max_length=128,
+    password: Password = Field(
         description="Account password.",
         examples=["correct-horse-battery-staple"],
     )
@@ -22,7 +22,7 @@ class LoginUserSchema(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     username: str = Field(min_length=3, max_length=32, description="Registered username.")
-    password: str = Field(min_length=8, max_length=128, description="Account password.")
+    password: Password = Field(description="Account password.")
 
 
 class RefreshTokenSchema(BaseModel):

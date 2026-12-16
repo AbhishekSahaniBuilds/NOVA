@@ -85,6 +85,7 @@ async def register_user(
 
         if error in {
             "Failed to create user",
+            "Failed to create user account",
             "Failed to retrieve user",
         }:
             raise HTTPException(

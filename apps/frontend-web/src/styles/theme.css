@@ -1,0 +1,98 @@
+:root {
+  /* NOVA palette */
+  --nova-base: #0d0b16;
+  --nova-surface: #14111d;
+  --nova-elevated: #1d1828;
+  --nova-border: #30283d;
+  --nova-violet-deep: #7545b8;
+  --nova-primary: #9669d6;
+  --nova-soft: #b99aff;
+  --nova-highlight: #d7c4ff;
+
+  /* Semantic backgrounds */
+  --background: var(--nova-base);
+  --background-base: var(--nova-base);
+  --surface: var(--nova-surface);
+  --surface-primary: var(--nova-surface);
+  --surface-elevated: var(--nova-elevated);
+  --surface-hover: #20172f;
+
+  /* Semantic text */
+  --text-primary: #eae3f2;
+  --text-secondary: #a49aad;
+  --text-muted: #82798e;
+  --text-tertiary: #82798e;
+  --text-inverse: #100c1c;
+
+  /* Borders and dividers */
+  --border: var(--nova-border);
+  --divider: var(--nova-border);
+  --border-hover: #514168;
+
+  /* Accents and states */
+  --accent: var(--nova-primary);
+  --accent-color: var(--nova-primary);
+  --accent-primary: var(--nova-primary);
+  --accent-secondary: var(--nova-soft);
+  --accent-hover: #8555c5;
+  --accent-soft: var(--nova-soft);
+  --highlight: var(--nova-highlight);
+  --focus-ring: var(--nova-soft);
+
+  --success: #79c99b;
+  --danger: #e87979;
+
+  /* Compatibility aliases for existing CSS modules */
+  --background-primary: var(--nova-base);
+  --background-color: var(--nova-base);
+  --surface-color: var(--nova-surface);
+  --elevated: var(--nova-elevated);
+  --border-color: var(--nova-border);
+  --primary-color: var(--nova-primary);
+  --text-color: var(--text-primary);
+  --muted-text-color: var(--text-muted);
+  --nova-background: var(--nova-base);
+  --nova-surface-hover: #20172f;
+  --nova-text: var(--text-primary);
+  --nova-muted: var(--text-muted);
+  --nova-accent: var(--nova-primary);
+  --nova-border: var(--nova-border);
+
+  /* Shadows and glow */
+  --shadow-sm: 0 4px 12px rgb(0 0 0 / 18%);
+  --shadow-md: 0 12px 32px rgb(0 0 0 / 32%);
+  --shadow-lg: 0 24px 64px rgb(0 0 0 / 42%);
+  --glow-accent: 0 0 32px rgb(150 105 214 / 28%);
+  --glow-soft: 0 0 18px rgb(185 154 255 / 24%);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Motion */
+  --transition-fast: 160ms ease;
+  --transition-normal: 220ms ease;
+  --ease-drawer: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography */
+  --font-sans: "Geist", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Existing layout dimensions */
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 76px;
+  --header-height: 64px;
+}

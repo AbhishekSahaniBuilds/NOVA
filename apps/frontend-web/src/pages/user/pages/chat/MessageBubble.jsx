@@ -8,7 +8,7 @@ import rehypeKatex from "rehype-katex";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import { useUserSettings } from "../../../../contexts/UserSettingsContext.jsx";
+import { useUserSettings } from "../../../../contexts/useUserSettings.js";
 import styles from "./MessageBubble.module.css";
 
 function normalizeMessageContent(content) {
@@ -37,7 +37,7 @@ function normalizeMessageContent(content) {
   );
 
   normalized = normalized.replace(
-    /(^|[^\$])\\\[\s*([\s\S]*?)\s*\\\]/g,
+    /(^|[^$])\\\[\s*([\s\S]*?)\s*\\\]/g,
     (_, prefix, expression) => {
       return `${prefix}\n\n$$\n${expression.trim()}\n$$\n\n`;
     },

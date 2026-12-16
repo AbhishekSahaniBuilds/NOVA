@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_logging()
+    logger.info("================Starting Server================")
     logger.info("Backend startup initiated.")
 
     app.state.groq_client = None
@@ -35,25 +36,19 @@ async def lifespan(app: FastAPI):
 
         try:
             mongodb_result = await connect_to_mongodb()
-
             if mongodb_result.get("success"):
                 app.state.mongodb_client = mongodb_result["client"]
                 app.state.mongodb_database = mongodb_result["database"]
-
                 await setup_database(app.state.mongodb_database)
-
                 mongodb_ready = True
                 logger.info("MongoDB connection established.")
-
             else:
                 logger.error(
                     "MongoDB connection failed: %s",
                     mongodb_result.get("error"),
                 )
-
         except Exception:
             logger.exception("Database initialization failed.")
-
             if app.state.mongodb_client is not None:
                 await disconnect_from_mongodb(app.state.mongodb_client)
                 app.state.mongodb_client = None
@@ -61,27 +56,29 @@ async def lifespan(app: FastAPI):
 
         try:
             groq_result = await connect_to_groq()
-
             if groq_result.get("success"):
                 app.state.groq_client = groq_result.get("client")
                 groq_ready = True
                 logger.info("Groq client initialized.")
             else:
-                logger.error("Groq client initialization failed.")
-
+                logger.error(
+                    "Groq client initialization failed: %s",
+                    groq_result.get("error"),
+                )
         except Exception:
             logger.exception("Groq client initialization failed.")
 
         if settings.gemini_api_key:
             try:
                 gemini_result = await connect_to_gemini()
-
                 if gemini_result.get("success"):
                     app.state.gemini_client = gemini_result.get("client")
                     logger.info("Gemini client initialized.")
                 else:
-                    logger.error("Gemini client initialization failed.")
-
+                    logger.error(
+                        "Gemini client initialization failed: %s",
+                        gemini_result.get("error"),
+                    )
             except Exception:
                 logger.exception("Gemini client initialization failed.")
 
@@ -91,6 +88,7 @@ async def lifespan(app: FastAPI):
             logger.error(
                 "Backend startup completed with required dependencies unavailable."
             )
+
         yield
 
     finally:
@@ -123,3 +121,4 @@ async def lifespan(app: FastAPI):
             logger.error("Backend shutdown completed with errors.")
         else:
             logger.info("Backend shutdown completed.")
+        logger.info("================Server Stopped================")

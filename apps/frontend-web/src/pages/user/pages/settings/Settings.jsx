@@ -6,18 +6,29 @@ import {
   RotateCcw,
   Save,
   Shield,
+  Trash2,
   UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import FadeButton from "../../../../components/button/fade/FadeButton.jsx";
 import HighlightButton from "../../../../components/button/highlight/HighlightButton.jsx";
-import { useUserSettings } from "../../../../contexts/UserSettingsContext.jsx";
-import { getMe, updateMe } from "../../../../services/api/routes/users.js";
+import { useUserSettings } from "../../../../contexts/useUserSettings.js";
+import {
+  deleteMe,
+  getMe,
+  updateMe,
+} from "../../../../services/api/routes/users.js";
 import {
   getAccessToken,
+  logout,
   refreshSession,
 } from "../../../../services/authService.js";
+import {
+  AccountField,
+  SettingToggle,
+  SettingsSection,
+} from "./components/SettingsControls.jsx";
 
 import styles from "./Settings.module.css";
 
@@ -66,86 +77,6 @@ function extractUsername(response) {
   );
 }
 
-function SettingsSection({ icon: Icon, title, description, children }) {
-  return (
-    <section className={styles.section}>
-      <div className={styles.sectionHeader}>
-        <div className={styles.sectionIcon}>
-          <Icon size={19} />
-        </div>
-
-        <div className={styles.sectionHeading}>
-          <h2>{title}</h2>
-          <p>{description}</p>
-        </div>
-      </div>
-
-      <div className={styles.sectionContent}>{children}</div>
-    </section>
-  );
-}
-
-function SettingToggle({
-  id,
-  title,
-  description,
-  checked,
-  disabled = false,
-  onChange,
-}) {
-  return (
-    <div className={`${styles.settingRow} ${disabled ? styles.disabled : ""}`}>
-      <div className={styles.settingInfo}>
-        <label htmlFor={id}>{title}</label>
-        <p>{description}</p>
-      </div>
-
-      <label className={styles.switch} htmlFor={id}>
-        <input
-          id={id}
-          type="checkbox"
-          role="switch"
-          checked={checked}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.checked)}
-        />
-
-        <span className={styles.switchTrack}>
-          <span className={styles.switchThumb} />
-        </span>
-      </label>
-    </div>
-  );
-}
-
-function AccountField({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-  disabled = false,
-  autoComplete,
-}) {
-  return (
-    <div className={styles.accountField}>
-      <label htmlFor={id}>{label}</label>
-
-      <input
-        id={id}
-        className={styles.accountInput}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        disabled={disabled}
-        autoComplete={autoComplete}
-      />
-    </div>
-  );
-}
-
 function SettingsForm({ initialSettings }) {
   const { saveSettings } = useUserSettings();
 
@@ -173,6 +104,11 @@ function SettingsForm({ initialSettings }) {
   const [passwordSaving, setPasswordSaving] = useState(false);
   const [passwordError, setPasswordError] = useState("");
   const [passwordStatus, setPasswordStatus] = useState("");
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings);
 
@@ -335,6 +271,48 @@ function SettingsForm({ initialSettings }) {
     } finally {
       setPasswordSaving(false);
     }
+  }
+
+  async function handleDeleteAccount(event) {
+    event.preventDefault();
+
+    if (deleting || !deletePassword) return;
+
+    try {
+      setDeleting(true);
+      setDeleteError("");
+
+      const token = await getValidAccessToken();
+      const response = await deleteMe(token, deletePassword);
+
+      if (response?.success === false) {
+        throw new Error(
+          response.detail ||
+            response.message ||
+            "Unable to delete your account.",
+        );
+      }
+
+      try {
+        await logout();
+      } catch {
+        // logout clears the in-memory session in its finally block.
+      }
+
+      localStorage.removeItem("lastChat");
+      window.dispatchEvent(new Event("nova:last-chat-changed"));
+      window.location.replace("/");
+    } catch (err) {
+      setDeleteError(err.message || "Unable to delete your account.");
+      setDeleting(false);
+    }
+  }
+
+  function closeDeleteDialog() {
+    if (deleting) return;
+    setDeleteDialogOpen(false);
+    setDeletePassword("");
+    setDeleteError("");
   }
 
   function handleReset() {
@@ -554,6 +532,36 @@ function SettingsForm({ initialSettings }) {
           </div>
         </SettingsSection>
 
+        <SettingsSection
+          icon={Trash2}
+          title="Danger Zone"
+          description="Permanently remove your NOVA account."
+        >
+          <div className={styles.dangerZone}>
+            <div className={styles.dangerInformation}>
+              <h3>Delete account</h3>
+              <p>
+                Permanently delete your account and its associated data. This
+                action cannot be undone.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className={styles.deleteButton}
+              onClick={() => {
+                setDeleteError("");
+                setDeletePassword("");
+                setDeleteDialogOpen(true);
+              }}
+              disabled={deleting}
+            >
+              <Trash2 size={16} />
+              Delete account
+            </button>
+          </div>
+        </SettingsSection>
+
         <div className={styles.saveBar}>
           <div className={styles.saveInformation}>
             {hasChanges ? (
@@ -593,6 +601,81 @@ function SettingsForm({ initialSettings }) {
           </div>
         </div>
       </form>
+
+      {deleteDialogOpen && (
+        <div
+          className={styles.dialogOverlay}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeDeleteDialog();
+          }}
+        >
+          <section
+            className={styles.deleteDialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-title"
+            aria-describedby="delete-account-description"
+          >
+            <div className={styles.deleteDialogIcon}>
+              <Trash2 size={21} />
+            </div>
+
+            <h2 id="delete-account-title">Delete your account?</h2>
+
+            <p id="delete-account-description">
+              This permanently deletes your NOVA account. You will be signed
+              out, and this action cannot be undone.
+            </p>
+
+            <label className={styles.deleteConfirmationField}>
+              Enter your <strong>current password</strong> to confirm
+              <input
+                type="password"
+                value={deletePassword}
+                onChange={(event) => {
+                  setDeletePassword(event.target.value);
+                  setDeleteError("");
+                }}
+                placeholder="Enter your current password"
+                autoComplete="current-password"
+                autoFocus
+                disabled={deleting}
+              />
+            </label>
+
+            {deleteError && (
+              <div className={styles.deleteError} role="alert">
+                {deleteError}
+              </div>
+            )}
+
+            <div className={styles.deleteDialogActions}>
+              <button
+                type="button"
+                className={styles.cancelDeleteButton}
+                onClick={closeDeleteDialog}
+                disabled={deleting}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className={styles.confirmDeleteButton}
+                onClick={handleDeleteAccount}
+                disabled={deleting || !deletePassword}
+              >
+                {deleting ? (
+                  <LoaderCircle size={16} className={styles.spinner} />
+                ) : (
+                  <Trash2 size={16} />
+                )}
+                {deleting ? "Deleting..." : "Permanently delete"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <p className={styles.desktopNotice}>
         More settings and customization options are available in NOVA Desktop.

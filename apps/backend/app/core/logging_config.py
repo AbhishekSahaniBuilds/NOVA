@@ -1,66 +1,99 @@
 import logging
+import logging.config
 import os
 
 from app.core.config import settings
 
 
-def configure_logging() -> None:
+def get_logging_config() -> dict:
     os.environ.pop("GROQ_LOG", None)
 
-    is_development = settings.app_env.strip().lower() in {
-        "development",
-        "local",
-    }
-    root_level = logging.DEBUG if is_development and settings.debug else logging.INFO
+    is_development = settings.app_env.strip().lower() in {"development", "local"}
+    app_level = "DEBUG" if (is_development and settings.debug) else "INFO"
 
-    root_logger = logging.getLogger()
-    if not root_logger.handlers:
-        logging.basicConfig(
-            level=root_level,
-            format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
+    third_party_loggers = {
+        name: {"level": "WARNING", "propagate": True}
+        for name in (
+            "watchfiles",
+            "watchfiles.main",
+            "groq",
+            "google",
+            "google_genai",
+            "google.genai",
+            "httpx",
+            "httpx2",
+            "httpcore",
+            "httpcore2",
+            "h11",
+            "h11s",
+            "anyio",
+            "urllib3",
+            "requests",
+            "aiohttp",
+            "pymongo",
         )
-    else:
-        root_logger.setLevel(root_level)
+    }
 
-    logging.getLogger("app").setLevel(
-        logging.DEBUG if is_development and settings.debug else logging.INFO
-    )
-    third_party_levels = (
-        "groq",
-        "google",
-        "google_genai",
-        "google.genai",
-        "httpx",
-        "httpx2",
-        "httpcore",
-        "httpcore2",
-        "h11",
-        "h11s",
-        "anyio",
-        "urllib3",
-        "requests",
-        "aiohttp",
-        "pymongo",
-        "pymongo.topology",
-    )
-    for logger_name in third_party_levels:
-        third_party_logger = logging.getLogger(logger_name)
-        third_party_logger.setLevel(logging.WARNING)
+    return {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "console_fmt": {
+                "()": "uvicorn.logging.DefaultFormatter",
+                "fmt": "%(levelprefix)s %(asctime)s | %(name)s | %(message)s",
+                "datefmt": "%Y-%m-%d %H:%M:%S",
+                "use_colors": True,
+            },
+            "file_fmt": {
+                "format": "%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+                "datefmt": "%Y-%m-%d %H:%M:%S",
+            },
+        },
+        "handlers": {
+            "console": {
+                "class": "logging.StreamHandler",
+                "formatter": "console_fmt",
+                "stream": "ext://sys.stderr",
+            },
+            "file": {
+                "class": "logging.FileHandler",
+                "formatter": "file_fmt",
+                "filename": "app.log",
+                "encoding": "utf8",
+            },
+        },
+        "root": {
+            "handlers": ["console", "file"],
+            "level": "INFO",
+        },
+        "loggers": {
+            "app": {
+                "handlers": ["console", "file"],
+                "level": app_level,
+                "propagate": False,
+            },
+            "uvicorn": {
+                "handlers": ["console", "file"],
+                "level": "INFO",
+                "propagate": False,
+            },
+            "uvicorn.error": {
+                "handlers": ["console", "file"],
+                "level": "INFO",
+                "propagate": False,
+            },
+            "uvicorn.access": {
+                "handlers": ["console", "file"],
+                "level": "WARNING",
+                "propagate": False,
+            },
+            **third_party_loggers,
+        },
+    }
 
-    for logger_name in tuple(logging.Logger.manager.loggerDict):
-        if (
-            logger_name == "httpx"
-            or logger_name.startswith("httpx.")
-            or logger_name == "httpx2"
-            or logger_name.startswith("httpx2.")
-            or logger_name == "httpcore"
-            or logger_name.startswith("httpcore.")
-            or logger_name == "httpcore2"
-            or logger_name.startswith("httpcore2.")
-        ):
-            logging.getLogger(logger_name).setLevel(logging.WARNING)
 
-    logging.getLogger("uvicorn").setLevel(logging.INFO)
-    logging.getLogger("uvicorn.error").setLevel(logging.INFO)
-    logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
+LOGGING_CONFIG = get_logging_config()
+
+
+def configure_logging() -> None:
+    logging.config.dictConfig(LOGGING_CONFIG)

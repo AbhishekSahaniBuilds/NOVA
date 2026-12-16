@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import HighlightButton from "../../../../components/button/highlight/HighlightButton.jsx";
-import { useUserSettings } from "../../../../contexts/UserSettingsContext.jsx";
+import { useUserSettings } from "../../../../contexts/useUserSettings.js";
 import { chatStream } from "../../../../services/api/routes/chat.js";
 import {
   getAccessToken,
@@ -40,8 +40,7 @@ async function getValidAccessToken() {
   return token;
 }
 
-function Chat() {
-  const { conversation_id } = useParams();
+function ChatContent({ conversationId: conversation_id }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -64,7 +63,13 @@ function Chat() {
   );
 
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(Boolean(conversation_id));
+  const [loading, setLoading] = useState(() => {
+    const initialMessages = location.state?.initialMessages;
+    return (
+      Boolean(conversation_id) &&
+      (!Array.isArray(initialMessages) || initialMessages.length === 0)
+    );
+  });
   const [sending, setSending] = useState(false);
   const [receiving, setReceiving] = useState(false);
   const [error, setError] = useState("");
@@ -127,37 +132,18 @@ function Chat() {
 
   useEffect(() => {
     mounted.current = true;
+    const requestIdRef = requestId;
 
     return () => {
       mounted.current = false;
-      requestId.current++;
+      requestIdRef.current++;
       activeStreamController.current?.abort();
       activeStreamController.current = null;
     };
   }, []);
 
   useEffect(() => {
-    currentConversationIdRef.current = conversation_id;
-
-    activeStreamController.current?.abort();
-    activeStreamController.current = null;
-
-    submitting.current = false;
-
-    setSending(false);
-    setReceiving(false);
-  }, [conversation_id]);
-
-  useEffect(() => {
     if (!conversation_id) {
-      requestId.current++;
-
-      setMessages([]);
-      setActiveConversationId(null);
-      setLoading(false);
-      setReceiving(false);
-      setError("");
-
       return;
     }
 
@@ -165,16 +151,14 @@ function Chat() {
 
     if (Array.isArray(initialMessages) && initialMessages.length > 0) {
       requestId.current++;
-
-      setMessages(initialMessages);
-      setActiveConversationId(conversation_id);
-      setLoading(false);
       setLastChat(conversation_id);
 
       return;
     }
 
-    loadMessages();
+    const loadTimer = window.setTimeout(loadMessages, 0);
+
+    return () => window.clearTimeout(loadTimer);
   }, [conversation_id, location.key, location.state, loadMessages]);
 
   useEffect(() => {
@@ -485,4 +469,13 @@ function Chat() {
   );
 }
 
-export default Chat;
+export default function Chat() {
+  const { conversation_id } = useParams();
+
+  return (
+    <ChatContent
+      key={conversation_id ?? "new"}
+      conversationId={conversation_id}
+    />
+  );
+}

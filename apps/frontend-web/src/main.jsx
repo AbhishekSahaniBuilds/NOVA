@@ -7,6 +7,7 @@ import appleTouchIcon from "../../../packages/brand-assets/icons/web/generated/a
 import "../../../packages/brand-assets/styles/fonts.css";
 import App from "./app/App.jsx";
 import { initializeAPI } from "./services/api/index.js";
+import "./styles/theme.css";
 import "./styles/index.css";
 
 const icons = [

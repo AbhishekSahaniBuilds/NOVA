@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 
 from bson import ObjectId
@@ -6,12 +7,17 @@ from pymongo.errors import DuplicateKeyError
 from app.database.collections import get_users_collection
 from app.database.models import UserDatabaseModel
 
+logger = logging.getLogger(__name__)
 
-async def create_user(database, user_data: UserDatabaseModel):
+
+async def create_user(database, user_data: UserDatabaseModel, session=None):
     try:
         user_document = user_data.model_dump(by_alias=True)
 
-        result = await get_users_collection(database).insert_one(user_document)
+        result = await get_users_collection(database).insert_one(
+            user_document,
+            session=session,
+        )
 
         return {
             "provider": "mongodb",
@@ -27,6 +33,7 @@ async def create_user(database, user_data: UserDatabaseModel):
         }
 
     except Exception:
+        logger.exception("Failed to create user.")
         return {
             "provider": "mongodb",
             "success": False,
@@ -52,6 +59,7 @@ async def get_user_by_username(database, username: str):
         }
 
     except Exception:
+        logger.exception("Failed to retrieve user by username.")
         return {
             "provider": "mongodb",
             "success": False,
@@ -77,6 +85,7 @@ async def get_user_by_id(database, user_id: ObjectId):
         }
 
     except Exception:
+        logger.exception("Failed to retrieve user by ID.")
         return {
             "provider": "mongodb",
             "success": False,
@@ -141,6 +150,7 @@ async def update_user(
         }
 
     except Exception:
+        logger.exception("Failed to update user.")
         return {
             "provider": "mongodb",
             "success": False,
@@ -171,6 +181,7 @@ async def increment_token_version(database, user_id: ObjectId):
         }
 
     except Exception:
+        logger.exception("Failed to invalidate user sessions.")
         return {
             "provider": "mongodb",
             "success": False,
@@ -199,6 +210,7 @@ async def delete_user(database, user_id: ObjectId, session=None):
         }
 
     except Exception:
+        logger.exception("Failed to delete user.")
         return {
             "provider": "mongodb",
             "success": False,

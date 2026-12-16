@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
@@ -12,7 +11,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { login } from "../../../services/authService.js";
 import styles from "./Login.module.css";
 
-import FadeButton from "../../../components/button/fade/FadeButton.jsx";
 import HighlightButton from "../../../components/button/highlight/HighlightButton.jsx";
 
 export default function Login() {
@@ -56,20 +54,6 @@ export default function Login() {
   return (
     <main className={styles.page}>
       <div className={styles.backgroundGlow} />
-
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>
-          <span className={styles.brandIcon}>
-            <Orbit size={23} />
-          </span>
-          <span>NOVA</span>
-        </Link>
-
-        <FadeButton to="/">
-          <ArrowLeft size={16} />
-          <span>Back to home</span>
-        </FadeButton>
-      </header>
 
       <section className={styles.container}>
         <div className={styles.heading}>

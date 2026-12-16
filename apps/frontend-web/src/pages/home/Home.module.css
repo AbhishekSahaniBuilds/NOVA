@@ -1,17 +1,17 @@
 .home {
-  --home-bg: var(--background-color, #0c0c13);
-  --home-surface: var(--surface-color, #14131f);
-  --home-surface-alt: #1b1929;
-  --home-border: var(--border-color, #282538);
+  --home-bg: var(--background);
+  --home-surface: var(--surface);
+  --home-surface-alt: var(--surface-elevated);
+  --home-border: var(--border);
   --home-border-hover: color-mix(
     in srgb,
     var(--home-accent) 45%,
     var(--home-border)
   );
-  --home-text: var(--text-color, #f5f3ff);
-  --home-muted: var(--muted-text-color, #9c96ad);
-  --home-accent: var(--primary-color, #a78bfa);
-  --home-accent-bright: #c4b5fd;
+  --home-text: var(--text-primary);
+  --home-muted: var(--text-secondary);
+  --home-accent: var(--accent-primary);
+  --home-accent-bright: var(--accent-secondary);
   --container-max: 1120px;
 
   min-height: 100dvh;
@@ -37,85 +37,12 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------------- Header ---------------- */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 60px;
-  padding: 8px clamp(14px, 4vw, 32px);
-  border-bottom: 1px solid var(--home-border);
-  background: color-mix(in srgb, var(--home-bg) 84%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  color: var(--home-text);
-  font-size: clamp(15px, 2vw, 18px);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.logo {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(14px, 2.5vw, 28px);
-  min-width: 0;
-}
-
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 2vw, 20px);
-  flex-shrink: 0;
-}
-
-.nav a,
-.loginLink {
-  display: inline-flex;
-  align-items: center;
-  color: var(--home-muted);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.18s ease;
-}
-
-.nav a:hover,
-.loginLink:hover,
-.nav a:focus-visible,
-.loginLink:focus-visible {
-  color: var(--home-text);
-}
-
 /* ---------------- Hero ---------------- */
 .hero {
   position: relative;
   isolation: isolate;
-  padding: clamp(52px, 10vw, 120px) clamp(16px, 4vw, 32px)
-    clamp(48px, 8.5vw, 96px);
+  padding: clamp(80px, 14vw, 180px) clamp(16px, 4vw, 32px)
+    clamp(72px, 12vw, 150px);
   border-bottom: 1px solid var(--home-border);
   background:
     radial-gradient(

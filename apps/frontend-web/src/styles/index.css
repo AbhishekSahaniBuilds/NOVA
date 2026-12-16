@@ -1,37 +1,9 @@
 :root {
-  font-family: "Geist", sans-serif;
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  --background: #0d0b16;
-  --surface: #110e1b;
-  --surface-elevated: #171321;
-  --surface-hover: #20172f;
-
-  --border: #30283d;
-  --accent: #9669d6;
-  --accent-soft: #b99aff;
-
-  --text-primary: #eae3f2;
-  --text-secondary: #a49aad;
-  --text-muted: #82798e;
-
-  --success: #79c99b;
-  --danger: #e87979;
-
-  --sidebar-width: 260px;
-  --sidebar-collapsed-width: 76px;
-  --header-height: 64px;
-
-  --radius-sm: 6px;
-  --radius-md: 9px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-
-  --transition-fast: 160ms ease;
-  --transition-normal: 220ms ease;
 }
 
 * {
@@ -86,7 +58,7 @@ code,
 pre,
 kbd,
 samp {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
 }
 
 pre {

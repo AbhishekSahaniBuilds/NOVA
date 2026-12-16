@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 
 from bson import ObjectId
@@ -17,6 +18,8 @@ from app.database import (
     user_settings_operations,
 )
 from app.services import strip_provider_metadata
+
+logger = logging.getLogger(__name__)
 
 
 async def register_user(database, user_raw_data: RegisterUserSchema):
@@ -52,26 +55,54 @@ async def register_user(database, user_raw_data: RegisterUserSchema):
         updated_at=created_at,
     )
 
-    response = await user_operations.create_user(
-        database=database,
-        user_data=user_data,
-    )
+    async def create_account(session):
+        response = await user_operations.create_user(
+            database=database,
+            user_data=user_data,
+            session=session,
+        )
+
+        if not response.get("success"):
+            if response.get("error") == "Username already exists":
+                return response
+            raise RuntimeError("Failed to create user.")
+
+        user_id = response["user_id"]
+        context_data = models.UserContextDatabaseModel(user_id=user_id)
+        context_response = await user_context_operations.create_user_context(
+            database=database,
+            context=context_data,
+            session=session,
+        )
+        if not context_response.get("success"):
+            raise RuntimeError("Failed to initialize user context.")
+
+        settings_data = models.UserSettingsDatabaseModel(user_id=user_id)
+        settings_response = await user_settings_operations.create_user_settings(
+            database=database,
+            settings=settings_data,
+            session=session,
+        )
+        if not settings_response.get("success"):
+            raise RuntimeError("Failed to initialize user settings.")
+
+        return {
+            "success": True,
+            "user_id": user_id,
+        }
+
+    try:
+        async with database.client.start_session() as session:
+            response = await session.with_transaction(create_account)
+    except Exception:
+        logger.exception("User registration transaction failed.")
+        return {
+            "success": False,
+            "error": "Failed to create user account",
+        }
 
     if not response.get("success"):
         return strip_provider_metadata(response)
-
-    context_data = models.UserContextDatabaseModel(
-        user_id=response["user_id"],
-    )
-
-    await user_context_operations.create_user_context(
-        database=database,
-        context=context_data,
-    )
-    settings_data = models.UserSettingsDatabaseModel(user_id=response["user_id"])
-    await user_settings_operations.create_user_settings(
-        database=database, settings=settings_data
-    )
 
     return {
         "success": True,

@@ -40,15 +40,21 @@ export async function updateMe(
   });
 }
 
-export async function deleteMe(accessToken) {
+export async function deleteMe(accessToken, currentPassword) {
   if (!accessToken) {
     throw new Error("Access token is required.");
+  }
+
+  if (!currentPassword) {
+    throw new Error("Current password is required.");
   }
 
   return apiRequest(`${endpoint}/me`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
     },
+    body: JSON.stringify({ current_password: currentPassword }),
   });
 }

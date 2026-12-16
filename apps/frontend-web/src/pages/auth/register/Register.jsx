@@ -1,11 +1,9 @@
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
   LockKeyhole,
-  Orbit,
   UserPlus,
   UserRound,
 } from "lucide-react";
@@ -14,7 +12,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { register } from "../../../services/authService.js";
 import styles from "./Register.module.css";
 
-import FadeButton from "../../../components/button/fade/FadeButton.jsx";
 import HighlightButton from "../../../components/button/highlight/HighlightButton.jsx";
 
 export default function Register() {
@@ -61,20 +58,6 @@ export default function Register() {
   return (
     <main className={styles.page}>
       <div className={styles.backgroundGlow} />
-
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>
-          <span className={styles.brandIcon}>
-            <Orbit size={23} />
-          </span>
-          <span>NOVA</span>
-        </Link>
-
-        <FadeButton to="/" className={styles.backButton}>
-          <ArrowLeft size={16} />
-          <span>Back to home</span>
-        </FadeButton>
-      </header>
 
       <section className={styles.container}>
         {success ? (

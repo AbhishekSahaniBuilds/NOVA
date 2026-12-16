@@ -1,15 +1,15 @@
 .page {
-  position: fixed;
-  min-height: 100dvh;
+  position: relative;
+  min-height: calc(100dvh - 60px);
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow-x: clip;
-  padding: clamp(88px, 14vh, 112px) clamp(16px, 4vw, 24px) 32px;
-  background: #09090f;
-  color: #f4f2fa;
+  padding: clamp(32px, 7vh, 72px) clamp(16px, 4vw, 24px) 32px;
+  background: var(--background);
+  color: var(--text-primary);
   font-family: inherit;
 }
 
@@ -346,7 +346,7 @@
 @media (max-width: 600px) {
   .page {
     justify-content: flex-start;
-    padding: 84px 16px 24px;
+    padding: 32px 16px 24px;
   }
 
   .header {
