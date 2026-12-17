@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     debug: bool
     host: str
     port: int
+    allow_origins: list[str]
 
     mongodb_username: str
     mongodb_password: str
