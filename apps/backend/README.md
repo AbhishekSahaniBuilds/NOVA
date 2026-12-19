@@ -6,19 +6,19 @@ It connects NOVA's frontend applications with AI providers and the database. It 
 
 The backend is designed to remain independent of the frontend's appearance. Changes to the user interface should not require changes to the backend unless the underlying functionality or API changes.
 
+For detailed information about the backend architecture, AI workflows, database, configuration, and development, visit the [NOVA documentation website](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend).
+
 ## Tech Stack
 
-| Technology    | Purpose                           |
-| ------------- | --------------------------------- |
-| Python        | Main programming language         |
-| FastAPI       | Backend API framework             |
-| Groq          | Primary AI provider               |
-| Google Gemini | Secondary AI provider             |
-| MongoDB       | Database                          |
-| PyMongo       | MongoDB connection and operations |
-| Pydantic      | Data validation                   |
-| PyJWT         | Authentication tokens             |
-| Argon2        | Password hashing                  |
+| Technology    | Purpose                   |
+| ------------- | ------------------------- |
+| Python        | Main programming language |
+| FastAPI       | Backend API framework     |
+| Groq          | Primary AI provider       |
+| Google Gemini | Secondary AI provider     |
+| MongoDB       | Database                  |
+| PyJWT         | Authentication tokens     |
+| Argon2        | Password hashing          |
 
 ## Architecture
 
@@ -53,14 +53,30 @@ cd NOVA/apps/backend
 
 ### 2. Create a Virtual Environment
 
+**macOS / Linux:**
+
 ```bash
+python3 -m venv .venv
+```
+
+**Windows:**
+
+```powershell
 python -m venv .venv
 ```
 
-Activate it on Windows:
+#### Activate the Virtual Environment
+
+**Windows:**
 
 ```powershell
 .venv\Scripts\activate
+```
+
+**macOS / Linux:**
+
+```bash
+source .venv/bin/activate
 ```
 
 ### 3. Install Dependencies
@@ -75,12 +91,18 @@ Create a `.env` file and copy the contents of `.env.example` into it.
 
 Fill in the required configuration values, including database credentials, AI provider keys, and the JWT secret.
 
-Never commit your actual `.env` file or expose credentials.
+**Never commit your actual `.env` file or expose credentials.**
 
 ### 5. Run the Backend
 
 ```bash
 python -m app.main
+```
+
+If the command above doesn't work, start the server directly with Uvicorn:
+
+```bash
+python -m uvicorn app.main:app --reload
 ```
 
 ## API
@@ -94,24 +116,18 @@ The API base address depends on where the backend is running.
 
 The health endpoint can be used to check the backend and its connected services.
 
-## Documentation
-
-For detailed information about the backend architecture, AI workflows, database, configuration, and development, visit the NOVA documentation website.
-
 ## Project Information
 
----
+- **Project:** NOVA
+- **Author:** Abhishek Sahani
+- **Version:** v1
+- **Repository:** https://github.com/AbhishekSahaniBuilds/NOVA
+- **Documentation:** https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend
 
-Project: NOVA
+## License
 
-Author: Abhishek Sahani
+**Proprietary — Local & Non-Commercial Use Only**
 
-Version: v1
+Copyright © 2026 Abhishek Sahani. All rights reserved.
 
-License:
-
-Repository:
-
-Documentation: https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend
-
----
+See the repository's [LICENSE](../../LICENSE) file for usage permissions and restrictions.
