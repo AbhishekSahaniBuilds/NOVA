@@ -1,12 +1,10 @@
 # NOVA Backend
 
-The backend is the core intelligence and processing layer of **NOVA (Neural Omni Vector Assistant)**.
+The **NOVA Backend** handles the core processing behind NOVA (Neural Omni Vector Assistant). It connects applications to AI providers and the database, managing authentication, conversations, messages, AI responses, and tool coordination.
 
-It connects NOVA's frontend applications with AI providers and the database. It manages users, conversations, messages, AI responses, and tool coordination.
+It is built with a modular structure, keeping API endpoints, application logic, AI workflows, and database operations organized and maintainable.
 
-The backend is designed to remain independent of the frontend's appearance. Changes to the user interface should not require changes to the backend unless the underlying functionality or API changes.
-
-For detailed information about the backend architecture, AI workflows, database, configuration, and development, visit the [NOVA documentation website](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend).
+For detailed information about its architecture, AI workflows, database, configuration, and development, visit the [NOVA Backend Documentation](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend).
 
 ## Tech Stack
 
@@ -22,7 +20,7 @@ For detailed information about the backend architecture, AI workflows, database,
 
 ## Architecture
 
-The backend is divided into modules with separate responsibilities:
+The backend is organized into modules with clearly defined responsibilities.
 
 | Module     | Responsibility                                |
 | ---------- | --------------------------------------------- |
@@ -44,7 +42,7 @@ The backend is divided into modules with separate responsibilities:
 - Groq API key
 - Google AI Studio API key
 
-### 1. Clone the Repository
+### 1. Clone the Repository (if not already cloned)
 
 ```bash
 git clone https://github.com/AbhishekSahaniBuilds/NOVA.git
@@ -53,16 +51,16 @@ cd NOVA/apps/backend
 
 ### 2. Create a Virtual Environment
 
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-```
-
 **Windows:**
 
 ```powershell
 python -m venv .venv
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
 ```
 
 #### Activate the Virtual Environment
@@ -89,9 +87,7 @@ pip install -r requirements.txt
 
 Create a `.env` file and copy the contents of `.env.example` into it.
 
-Fill in the required configuration values, including database credentials, AI provider keys, and the JWT secret.
-
-**Never commit your actual `.env` file or expose credentials.**
+Fill in the required values, including database credentials, AI provider keys, and the JWT secret.
 
 ### 5. Run the Backend
 
@@ -99,7 +95,7 @@ Fill in the required configuration values, including database credentials, AI pr
 python -m app.main
 ```
 
-If the command above doesn't work, start the server directly with Uvicorn:
+Alternatively, start the application directly with Uvicorn:
 
 ```bash
 python -m uvicorn app.main:app --reload
@@ -114,15 +110,16 @@ The API base address depends on where the backend is running.
 | API documentation | `/docs`          |
 | Health check      | `/api/v1/health` |
 
-The health endpoint can be used to check the backend and its connected services.
+The health endpoint provides information about the backend and the status of its connected services.
 
 ## Project Information
 
 - **Project:** NOVA
+- **Component:** Backend
 - **Author:** Abhishek Sahani
 - **Version:** v1
-- **Repository:** https://github.com/AbhishekSahaniBuilds/NOVA
-- **Documentation:** https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend
+- **Repository:** [NOVA on GitHub](https://github.com/AbhishekSahaniBuilds/NOVA)
+- **Documentation:** [NOVA Backend Documentation](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend)
 
 ## License
 
@@ -130,4 +127,6 @@ The health endpoint can be used to check the backend and its connected services.
 
 Copyright © 2026 Abhishek Sahani. All rights reserved.
 
-See the repository's [LICENSE](../../LICENSE) file for usage permissions and restrictions.
+See the repository's [LICENCE](../../LICENCE) file for usage permissions and restrictions.
+
+Third-party dependencies and assets remain subject to their respective licenses.
