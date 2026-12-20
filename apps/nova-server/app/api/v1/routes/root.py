@@ -17,7 +17,7 @@ async def root():
     return {
         "name": "NOVA",
         "full_name": "Neural Omni Vector Assistant",
-        "description": "Backend API for NOVA",
+        "description": "NOVA Server API",
         "version": "v1",
         "status": "running",
         "health": "/v1/health",

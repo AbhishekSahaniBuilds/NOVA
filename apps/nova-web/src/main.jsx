@@ -53,7 +53,7 @@ async function startApplication() {
     root.render(
       <main>
         <h1>Unable to start NOVA</h1>
-        <p>We could not connect to the NOVA backend. Please try again.</p>
+        <p>We could not connect to NOVA Server. Please try again.</p>
         <button onClick={() => window.location.reload()}>Retry</button>
       </main>,
     );

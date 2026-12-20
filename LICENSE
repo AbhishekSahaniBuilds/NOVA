@@ -2,56 +2,60 @@
 
 Copyright © 2026 Abhishek Sahani. All rights reserved.
 
-This License governs access to and use of NOVA. By downloading, cloning, installing, running, modifying, or otherwise using NOVA, you agree to be bound by this License. If you do not agree, you must not use NOVA.
+This License governs access to and use of NOVA. By downloading, cloning, installing, running, modifying, or otherwise using NOVA, you acknowledge that your use is subject to this License. If you do not agree to its terms, you must not use the Licensed Materials.
 
 ---
 
 ## 1. Definitions
 
 - **"Copyright Holder"** means Abhishek Sahani, and any successor or assignee of the Copyright Holder's rights in NOVA.
-- **"NOVA"** means the NOVA ecosystem, including its source code, architecture, documentation, designs, interfaces, configuration, build files, project assets, and every product, service, and shared component of it, whether current or future. Current products and components include **NOVA Web**, **NOVA Backend**, and the **Brand Assets**.
-- **"Brand Assets"** means the NOVA name, logos, icons, wordmarks, visual identity, trade dress, and any other branding material associated with NOVA, whether or not registered.
+- **"NOVA"** means the NOVA ecosystem, including its source code, architecture, documentation, designs, interfaces, configuration, build files, project assets, and every product, service, and shared component released under the NOVA name or as part of the NOVA ecosystem, whether current or future. Current products and components include NOVA Web, NOVA Server, and Brand Assets.
+- **"Brand Assets"** means the original NOVA name, logos, icons, wordmarks, visual identity, trade dress, and other branding material associated with NOVA, whether or not registered. Third-party branding and assets are excluded.
 - **"Future NOVA Products"** means any product, application, service, or component released or made available by the Copyright Holder under the NOVA name or as part of the NOVA ecosystem after the date of this License.
 - **"Licensed Materials"** means NOVA, excluding Third-Party Components.
 - **"Third-Party Components"** means libraries, frameworks, fonts, icons, datasets, and other materials included in or used by NOVA that are owned by someone other than the Copyright Holder.
 - **"Personal Purpose"** means your own private, non-commercial use as an individual.
-- **"Educational Purpose"** means your own individual learning, study, teaching of yourself, or non-commercial research, not conducted for or on behalf of any business or organization that gains commercial advantage from it.
+- **"Educational Purpose"** means your own individual learning, study, teaching of yourself, or non-commercial research, not conducted for or on behalf of a business or organization that gains commercial advantage from it.
 - **"Commercial Purpose"** means any use intended for, or resulting in, commercial advantage or monetary compensation, whether direct or indirect. This includes use in the operations of a business, use in paid work for an employer or client, use in a paid or advertising-supported product or service, and use to attract customers, sponsors, or investors.
 - **"Private Environment"** means a computer, device, or server that you control and that is accessible only to you.
-- **"Public-Facing Deployment"** means any deployment of NOVA that anyone other than you can access, whether free or paid, open or restricted, including to friends, clients, employees, students, or members of an organization.
+- **"Public-Facing Deployment"** means any deployment of NOVA that anyone other than you can access, whether free or paid, open or restricted, including access by friends, clients, employees, students, or members of an organization.
 - **"Derivative Work"** means any work that is based on, contains, or is derived from the Licensed Materials or any substantial part of them, including modified versions, ports, and translations.
-- **"Written Permission"** means permission given in accordance with Section 5.
+- **"Written Permission"** means explicit permission given in accordance with Section 5.
 
 ---
 
 ## 2. Ownership and Reservation of Rights
 
-2.1 The Licensed Materials, including their original source code, architecture, documentation, designs, and project assets, are the intellectual property of the Copyright Holder, except for Third-Party Components.
+**2.1** The Licensed Materials, including their original source code, architecture, documentation, designs, and project assets, are the intellectual property of the Copyright Holder, except for Third-Party Components and material owned by other parties.
 
-2.2 This License grants you a limited right to use the Licensed Materials. It does **not** transfer ownership of, or any title to, the Licensed Materials or any intellectual property right in them.
+**2.2** This License grants you limited rights to use the Licensed Materials. It does not transfer ownership of, or any title to, the Licensed Materials or any intellectual property right in them.
 
-2.3 All rights not expressly granted in this License are reserved by the Copyright Holder. No license or right is granted by implication, estoppel, course of dealing, silence, delay, or because the Licensed Materials are publicly viewable or hosted on a public platform.
+**2.3** All rights not expressly granted in this License are reserved by the Copyright Holder. No license or right is granted by implication, estoppel, course of dealing, silence, delay, or merely because the Licensed Materials are publicly viewable or hosted on a public platform.
 
-2.4 Public availability of the repository, or the technical ability to access, copy, or fork it, is not a grant of any right beyond those stated in this License.
+**2.4** Public availability of the repository, or the technical ability to access, copy, or fork it, is not a grant of any right beyond those expressly stated in this License.
 
 ---
 
 ## 3. Limited License Grant
 
-Subject to your continuing compliance with this License, the Copyright Holder grants you a limited, non-exclusive, non-transferable, non-sublicensable, revocable license to:
+Subject to your compliance with this License, the Copyright Holder grants you a limited, non-exclusive, non-transferable, and non-sublicensable license to:
 
-1. view, download, clone, and study the Licensed Materials;
-2. install and run permitted NOVA applications in a Private Environment;
-3. build and run production builds of NOVA for your own Personal Purpose, as set out in Section 4.9; and
-4. modify the Licensed Materials for your own Personal Purpose or Educational Purpose, without publication,
+1. View, download, clone, and study the Licensed Materials.
+2. Install and run permitted NOVA applications in a Private Environment.
+3. Build and run production builds of NOVA for your own Personal Purpose, as set out in Section 4.9.
+4. Modify the Licensed Materials for your own Personal Purpose or Educational Purpose, without publication or distribution.
 
-in each case only as set out in Section 4. No other rights are granted.
+Each permission is subject to the conditions and restrictions in Section 4. No other rights are granted.
+
+This license remains in effect unless terminated in accordance with Section 8.
 
 ---
 
 ## 4. Application Usage, Permissions, and Restrictions
 
-This Section applies to NOVA Web, NOVA Backend, the Brand Assets, and all Future NOVA Products, unless the Copyright Holder states otherwise in writing for a specific product. Where a "You CAN" item and a "You CANNOT" item appear to conflict, the "You CANNOT" item prevails.
+This Section applies to NOVA Web, NOVA Server, Brand Assets, and all Future NOVA Products, unless the Copyright Holder states otherwise in writing for a specific product.
+
+Where a "You CAN" item and a "You CANNOT" item appear to conflict, the more restrictive provision applies, unless Written Permission expressly authorizes otherwise.
 
 ### 4.1 Personal Use
 
@@ -73,7 +77,7 @@ This Section applies to NOVA Web, NOVA Backend, the Brand Assets, and all Future
 **You CAN:**
 
 - Study the source code and architecture of NOVA.
-- Learn from the implementation.
+- Learn from its implementation.
 - Experiment with the applications.
 - Create private experimental modifications for Educational Purposes.
 
@@ -82,7 +86,7 @@ This Section applies to NOVA Web, NOVA Backend, the Brand Assets, and all Future
 - Claim authorship of the original NOVA project.
 - Republish NOVA, or any substantial part of it, as your independently created work.
 - Treat this Educational and Research permission as authorization for commercial exploitation.
-- Deploy NOVA for a class, course, school, university, lab, or other group or organization without Written Permission, because that would be a Public-Facing Deployment.
+- Deploy NOVA for a class, course, school, university, laboratory, or other group or organization without Written Permission, because such deployment is a Public-Facing Deployment.
 
 ### 4.3 Modification and Development
 
@@ -101,9 +105,17 @@ This Section applies to NOVA Web, NOVA Backend, the Brand Assets, and all Future
 - Present any modification, fork, or Derivative Work as an official NOVA release, or as endorsed by or affiliated with the Copyright Holder, without Written Permission.
 - Publish, distribute, or commercialize any Derivative Work, except as allowed by Written Permission.
 
-**No percentage threshold.** No amount, proportion, or percentage of modification, rewriting, or refactoring transfers ownership of the original NOVA code to you, ends the restrictions of this License, or converts a Derivative Work into an independent work.
+**No percentage threshold.**
 
-**Your independent contributions.** Original material that you create yourself, and that is separable from the Licensed Materials, remains yours subject to applicable law. Nothing in this License makes your independently created material the property of the Copyright Holder. However, a Derivative Work that incorporates Licensed Materials remains subject to this License as to the Licensed Materials it contains, and your ownership of your own contributions does not give you any right to use, distribute, or commercialize the Licensed Materials within it.
+No amount, proportion, or percentage of modification, rewriting, or refactoring automatically transfers ownership of the original NOVA code, ends the restrictions of this License, or converts a Derivative Work into an independent work.
+
+**Your independent contributions.**
+
+Original material that you create yourself, and that is separable from the Licensed Materials, remains yours, subject to applicable law.
+
+Nothing in this License makes your independently created material the property of the Copyright Holder.
+
+However, a Derivative Work that incorporates Licensed Materials remains subject to this License with respect to the Licensed Materials it contains. Ownership of your own contributions does not give you any additional right to use, distribute, or commercialize the Licensed Materials incorporated into that Derivative Work.
 
 ### 4.4 Hosting and Deployment
 
@@ -120,7 +132,11 @@ This Section applies to NOVA Web, NOVA Backend, the Brand Assets, and all Future
 - Host or operate NOVA for clients, employers, or other organizations, commercially or otherwise, without Written Permission.
 - Present an independent deployment as an official NOVA service, or in a way that suggests affiliation with or endorsement by the Copyright Holder.
 
-**Official services.** The Copyright Holder retains the exclusive right to develop, publish, host, distribute, and operate NOVA and all NOVA products and services, including public-facing and commercial deployments, through GitHub, Render, or any other platform or hosting provider. The restrictions in this License do not bind the Copyright Holder.
+**Official services.**
+
+The Copyright Holder retains the exclusive right, subject to applicable law and third-party rights, to develop, publish, distribute, host, and operate official NOVA products and services, including public-facing and commercial deployments, through GitHub, Render, or any other platform or hosting provider.
+
+The restrictions imposed on other users by this License do not restrict the Copyright Holder's own authorized use of the Licensed Materials.
 
 ### 4.5 Redistribution
 
@@ -128,17 +144,19 @@ This Section applies to NOVA Web, NOVA Backend, the Brand Assets, and all Future
 
 - Keep private copies that you are permitted to hold under this License.
 - Share general information about NOVA.
-- Refer to the official repository and documentation, for example by linking to them.
+- Refer to the official repository and documentation, for example, by linking to them.
 
 **You CANNOT:**
 
 - Redistribute, publish, or make available the original or modified source code, or any substantial part of it, without Written Permission.
 - Republish compiled applications, builds, packages, containers, or binaries of NOVA without Written Permission.
 - Sell, sublicense, rent, lease, or commercially distribute NOVA.
-- Publish forks, mirrors, or modified versions of NOVA, publicly or to any third party, without Written Permission.
+- Publish forks, mirrors, or modified versions, publicly or to any third party, without Written Permission.
 - Publish any fork or modified version as an independently owned NOVA product.
 
-**Platform forks.** The terms of a hosting platform (for example, a platform's own forking feature) do not grant you any rights under this License. Any public fork requires Written Permission.
+**Platform forks.**
+
+The terms of a hosting platform, including its repository-forking features, do not grant you additional rights under this License. Any public fork or redistribution must be separately authorized by Written Permission.
 
 ### 4.6 Commercial Use
 
@@ -163,38 +181,55 @@ This Section applies to NOVA Web, NOVA Backend, the Brand Assets, and all Future
 - Identify yourself as the author or contributor of your own modifications, where that statement is accurate and makes clear that the underlying work is NOVA.
 - Claim authorship of components you created independently.
 - Retain your rights in independently developed work, subject to applicable law.
-- Run unmodified Brand Assets as they appear in a permitted local installation of NOVA.
+- Display the original NOVA Brand Assets as included in an unmodified, permitted local installation, only to the extent necessary to use that installation for an authorized purpose.
 
 **You CANNOT:**
 
 - Claim ownership of the original NOVA project.
 - Claim to be NOVA's original creator.
 - Register, claim, or represent NOVA's original identity, Brand Assets, domain names, or other protected assets as your own.
-- Use the Brand Assets in your own products, projects, marketing, or publications, or in a way that suggests origin, sponsorship, or endorsement by the Copyright Holder, without Written Permission.
+- Reuse, extract, reproduce, or incorporate NOVA Brand Assets into your own products, projects, marketing, or publications without Written Permission.
+- Use the Brand Assets in a way that suggests origin, sponsorship, affiliation, or endorsement by the Copyright Holder without Written Permission.
 - Misrepresent an unofficial derivative as an official NOVA product.
 
-**Four categories of work.** For clarity:
+**Four categories of work.**
 
-1. **Original NOVA code and assets** are owned by the Copyright Holder.
-2. **Your independently created modifications** (new code, files, or content you wrote yourself) are owned by you, subject to applicable law. You may not distribute them as part of NOVA, or in a form that contains Licensed Materials, except as permitted by Written Permission.
-3. **Derivative Works** combine the two. You may keep them privately. The Licensed Materials within them remain the Copyright Holder's property and remain subject to this License.
-4. **Completely independent implementations** are works you create without copying the protected expression of the Licensed Materials. This License does not restrict them. General ideas, concepts, and functionality are not owned by the Copyright Holder merely because NOVA implements them, but you may not use your access to the source code as a shortcut to copy its protected expression.
+For clarity:
 
-The Brand Assets are not licensed to you by this License, and nothing in this License grants any trademark right.
+1. **Original NOVA code and assets** are owned by the Copyright Holder, except for Third-Party Components and material owned by other parties.
+2. **Your independently created contributions** (new code, files, or content you wrote yourself) remain yours, subject to applicable law. You may not distribute them as part of NOVA, or in a form that contains Licensed Materials, except as permitted by Written Permission.
+3. **Derivative Works** combine original NOVA material with your contributions. You may keep them privately under this License. The Licensed Materials within them remain the Copyright Holder's property and remain subject to this License.
+4. **Completely independent implementations** are works you create without copying the protected expression of the Licensed Materials. This License does not restrict them. General ideas, concepts, and functionality are not owned by the Copyright Holder merely because NOVA implements them. However, you may not use access to NOVA's source code as a shortcut to copy its protected expression.
+
+**Brand Asset limitation.**
+
+The Brand Assets are protected material and are not granted as a separate branding, trademark, or commercial-use license under this License. The limited display permission above applies only to their appearance within a permitted local installation. Any other use requires Written Permission.
+
+Nothing in this License grants a trademark right.
 
 ### 4.8 Third-Party Components
+
+NOVA includes Third-Party Components, including libraries, frameworks, fonts, icons, datasets, and other materials that are not owned by the Copyright Holder.
 
 **You CAN:**
 
 - Use Third-Party Components in accordance with their respective licenses.
+- Exercise the rights granted to you by applicable third-party licenses independently of the permissions granted under this License.
 
 **You CANNOT:**
 
 - Assume that this License overrides, replaces, or modifies any Third-Party Component's license.
-- Claim ownership of any library, framework, font, icon, or asset that the Copyright Holder does not own.
-- Assume that the rights granted by a Third-Party Component's license extend to the Licensed Materials. A more permissive third-party license does not loosen this License.
+- Claim ownership of any Third-Party Component that the Copyright Holder does not own.
+- Assume that permissions granted by a Third-Party Component's license extend to the Licensed Materials.
 
-You are responsible for complying with all Third-Party Component licenses that apply to your use.
+**Third-Party License Notices.**
+
+- Applicable third-party copyright notices and license texts are provided alongside the corresponding components where required or applicable.
+- Where a Third-Party Component includes its own license file, that license governs the use of that component.
+- Nothing in this License restricts rights expressly granted by an applicable Third-Party Component license.
+- Third-Party Components remain subject to their original licenses even when included in NOVA, its source code, production builds, or other distributions.
+
+You are responsible for complying with the licenses applicable to your use of Third-Party Components.
 
 ### 4.9 Production Builds
 
@@ -211,109 +246,130 @@ A **"Production Build"** means a compiled, bundled, optimized, or otherwise depl
 
 - Publicly distribute Production Builds.
 - Offer publicly accessible hosted instances of NOVA to third parties.
-- Sell access to the application, or provide paid services using it.
+- Sell access to the application or provide paid services using it.
 - Redistribute the source code or any compiled version of NOVA.
 - Present an unofficial deployment as an official NOVA service.
 
 **Conditions.**
 
-- The permission in this Section is limited to Personal Purposes. It does not extend to any Commercial Purpose, and it does not extend to deployments for clients, employers, or organizations.
-- A "privately controlled hosting environment" must be a Private Environment, meaning that only you can access it. Making it accessible to anyone else turns it into a Public-Facing Deployment, which Section 4.4 prohibits without Written Permission.
-- You are responsible for your own environment variables, credentials, secrets, and third-party service accounts, and for the security, availability, and legal compliance of your deployment. The Copyright Holder is not responsible for them.
-- Production Builds contain Licensed Materials and remain subject to this License, including Sections 4.3, 4.5, and 4.7. A Production Build is not an independent work, and you do not own it or any part of it that is derived from the Licensed Materials.
-- The permission in this Section does not include any permission that the "You CANNOT" list withholds. Anything outside this Section requires explicit Written Permission from the Copyright Holder.
+- The permission in this Section is limited to Personal Purposes. It does not extend to any Commercial Purpose, or to deployments for clients, employers, or organizations.
+- A privately controlled hosting environment must be a Private Environment, meaning that only you can access it. Making it accessible to anyone else turns it into a Public-Facing Deployment, which Section 4.4 prohibits without Written Permission.
+- You are responsible for your own environment variables, credentials, secrets, third-party service accounts, and the security, availability, and legal compliance of your deployment. The Copyright Holder is not responsible for them.
+- Production Builds contain Licensed Materials and remain subject to this License, including Sections 4.3, 4.5, and 4.7. Creating a Production Build does not transfer ownership of the Licensed Materials it contains.
+- The permission in this Section does not include any permission that the "You CANNOT" lists withhold. Anything outside this Section requires explicit Written Permission from the Copyright Holder.
 
 ---
 
 ## 5. Personal Permission Granted by the Copyright Holder
 
-5.1 The Copyright Holder may grant direct permission to an individual to use, modify, study, host, or otherwise work with the NOVA source code in ways that this License would otherwise restrict.
+**5.1** The Copyright Holder may grant direct permission to an individual to use, modify, study, host, distribute, or otherwise work with the NOVA source code in ways that this License would otherwise restrict.
 
-5.2 A person who receives such permission may act within its scope, even if the activity would otherwise be restricted by this License.
+**5.2** A person who receives such permission may act within its expressly granted scope, even if the activity would otherwise be restricted by this License.
 
-5.3 Any such permission:
+**5.3** Any such permission:
 
-1. must be explicitly granted by the Copyright Holder;
-2. may be given in writing (including email or another written message sent by or on behalf of the Copyright Holder) or through another verifiable form of direct authorization;
-3. applies only to the individual named and only to the activities and scope specified, and does not extend to any other person, organization, or activity;
-4. is non-transferable and may not be sublicensed;
-5. does not transfer ownership of the original NOVA code or any other intellectual property in it;
-6. does not permit redistribution, sublicensing, or commercial exploitation of the code, unless it explicitly says so; and
-7. may be limited by duration, product, or other conditions stated in it. Unless the permission states otherwise, the Copyright Holder may withdraw it by written notice, with effect for future activity.
+1. Must be explicitly granted by the Copyright Holder.
+2. May be given in writing, including email or another written message sent by or on behalf of the Copyright Holder, or through another verifiable form of direct authorization.
+3. Applies only to the individual named and only to the activities and scope specified. It does not extend to any other person, organization, or activity.
+4. Is non-transferable and may not be sublicensed unless expressly authorized.
+5. Does not transfer ownership of the original NOVA code or any other intellectual property in it.
+6. Does not permit redistribution, sublicensing, or commercial exploitation of the code unless it explicitly says so.
+7. May be limited by duration, product, or other conditions stated in it. Unless the permission states otherwise, the Copyright Holder may withdraw it by written notice, with effect for future activity.
 
-5.4 **No permission is implied.** No permission is to be assumed merely because someone has asked for it. Requests, silence, delay, failure to respond, past permissions given to others, or a course of dealing do not constitute permission. Only the Copyright Holder's explicit approval counts.
+**5.4 No permission is implied.**
 
-5.5 A statement by any person other than the Copyright Holder, including a collaborator, contributor, or third-party platform, is not permission under this Section unless the Copyright Holder has expressly authorized it in writing.
+No permission is to be assumed merely because someone has asked for it. Requests, silence, delay, failure to respond, past permissions given to others, or a course of dealing do not constitute permission. Only the Copyright Holder's explicit approval counts.
 
-5.6 "Written Permission" as used elsewhere in this License means permission given in accordance with this Section.
+**5.5** A statement by any person other than the Copyright Holder, including a collaborator, contributor, or third-party platform, is not permission under this Section unless the Copyright Holder has expressly authorized that person in writing to grant it.
+
+**5.6** "Written Permission" as used elsewhere in this License means permission given in accordance with this Section.
 
 ---
 
 ## 6. Official Rights of the Copyright Holder
 
-6.1 The Copyright Holder retains the exclusive right to develop, publish, distribute, host, and operate NOVA and its products and services, including official public-facing and commercial deployments, and to license NOVA to others on any terms.
+**6.1** The Copyright Holder retains the right, subject to applicable law and third-party rights, to develop, publish, distribute, host, and operate NOVA and its products and services, including official public-facing and commercial deployments, and to license NOVA to others on separately agreed terms.
 
-6.2 The Copyright Holder may release any NOVA product under different terms, or may release any part of NOVA under another license, without affecting this License as it applies to other parts of NOVA. A release under different terms does not change this License for anyone who has not received those terms.
+**6.2** The Copyright Holder may release any NOVA product under different terms, or may release any part of NOVA under another license, without affecting this License as it applies to other parts of NOVA. A release under different terms does not change this License for anyone who has not received or accepted those different terms.
 
 ---
 
 ## 7. Future NOVA Products
 
-7.1 This License applies to Future NOVA Products unless the Copyright Holder publishes different terms for that product.
+**7.1** This License applies to Future NOVA Products unless the Copyright Holder publishes different terms for a particular product.
 
-7.2 Where a Future NOVA Product ships with its own license, that license governs that product, and this License continues to govern every other part of NOVA.
+**7.2** Where a Future NOVA Product ships with its own license, that license governs that product, and this License continues to govern every other part of NOVA.
 
-7.3 The Copyright Holder may update this License. Updated terms apply to copies of NOVA you obtain after the update is published. For copies you already hold, the terms under which you obtained them continue to apply to you, unless you accept the updated terms.
+**7.3** The Copyright Holder may update this License. Updated terms apply to copies of NOVA obtained after the updated License is published. For copies already obtained, the terms under which those copies were obtained continue to apply unless the user expressly accepts the updated terms or applicable law requires otherwise.
 
 ---
 
 ## 8. Termination
 
-8.1 This License terminates automatically if you breach any of its terms. On termination, you must stop all use of the Licensed Materials and delete all copies, including Derivative Works, in your possession or control.
+**8.1** This License terminates automatically if you materially breach any of its terms. Upon termination, you must stop all use of the Licensed Materials and delete all copies, including Derivative Works, in your possession or control, subject to any rights or obligations that cannot lawfully be terminated or waived.
 
-8.2 If the breach is capable of being remedied and was not made knowingly or repeatedly, your rights are reinstated if you fully cure the breach within **30 days** of becoming aware of it or of receiving written notice from the Copyright Holder, whichever is earlier. Rights are reinstated only for the future and only for the first such breach.
+**8.2** If the breach is capable of being remedied and was not made knowingly or repeatedly, your rights are reinstated if you fully cure the breach within **30 days** of becoming aware of it or receiving written notice from the Copyright Holder, whichever occurs earlier. Rights are reinstated only for future activity and only for the first such breach.
 
-8.3 Termination does not release you from liability for the breach, and does not affect the Copyright Holder's rights and remedies under applicable law, including injunctive relief.
+**8.3** Termination does not release you from liability for the breach, and does not affect the Copyright Holder's rights and remedies available under applicable law.
 
-8.4 Sections 2, 4.3 (as to ownership), 4.7, 8, 9, 10, and 11 survive termination.
+**8.4** Sections 2, 4.3 (as to ownership), 4.7, 8, 9, 10, and 11 survive termination to the extent necessary to give them effect.
+
+**8.5** Termination of this License does not terminate or reduce any independent rights you hold under an applicable Third-Party Component license.
 
 ---
 
 ## 9. Disclaimer of Warranty and Limitation of Liability
 
-9.1 NOVA IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+**9.1** NOVA is provided **"AS IS"** and **"AS AVAILABLE"**, without warranties of any kind, express or implied, including warranties of merchantability, fitness for a particular purpose, title, and non-infringement, to the fullest extent permitted by applicable law.
 
-9.2 TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY DAMAGES OR CLAIMS ARISING OUT OF OR RELATED TO NOVA OR THIS LICENSE, INCLUDING DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR LOSS OF DATA OR PROFITS, WHETHER IN CONTRACT, TORT, OR OTHERWISE.
+**9.2** To the fullest extent permitted by applicable law, the Copyright Holder is not liable for damages or claims arising out of or related to NOVA or this License, including direct, indirect, incidental, special, consequential, or punitive damages, or loss of data or profits, whether in contract, tort, or otherwise.
 
-9.3 Nothing in this License excludes or limits any warranty or liability that cannot be excluded or limited under applicable law.
+**9.3** Nothing in this License excludes or limits any warranty, liability, or legal right that cannot be excluded or limited under applicable law.
 
 ---
 
 ## 10. Governing Law and Disputes
 
-This License is governed by the laws of **[INSERT JURISDICTION, e.g. India / the State of West Bengal]**, without regard to its conflict-of-law rules. The courts of **[INSERT CITY/COURTS]** have exclusive jurisdiction over disputes arising from this License, except that the Copyright Holder may seek injunctive relief in any competent court.
+**10.1** This License is governed by and shall be interpreted in accordance with the laws of India.
+
+**10.2** Any dispute arising out of or relating to this License shall be subject to the jurisdiction of the courts that are competent under applicable Indian law.
+
+**10.3** Nothing in this Section grants jurisdiction to a court that would not otherwise have jurisdiction under applicable law, or excludes any mandatory legal rights or procedures.
 
 ---
 
 ## 11. General Provisions
 
-11.1 **Entire agreement.** This License, together with any Written Permission, is the entire agreement between you and the Copyright Holder regarding NOVA.
+**11.1 Entire Agreement.** This License, together with any Written Permission granted under Section 5, constitutes the entire agreement between you and the Copyright Holder regarding the Licensed Materials, subject to applicable law.
 
-11.2 **Severability.** If any provision is held unenforceable, it will be enforced to the maximum extent permitted and the remaining provisions stay in effect.
+**11.2 Severability.** If any provision is held invalid or unenforceable, it shall be limited or modified to the minimum extent necessary to make it enforceable, where legally permitted. The remaining provisions shall continue in effect.
 
-11.3 **No waiver.** Failure or delay by the Copyright Holder in enforcing any right is not a waiver of that right.
+**11.3 No Waiver.** Failure or delay by the Copyright Holder in enforcing any right under this License does not constitute a waiver of that right.
 
-11.4 **No assignment by you.** You may not assign or transfer your rights under this License. The Copyright Holder may assign its rights.
+**11.4 No Assignment by You.** You may not assign or transfer your rights under this License. The Copyright Holder may assign its rights, subject to applicable law.
 
-11.5 **Interpretation.** Headings are for convenience only. "Including" means "including without limitation."
+**11.5 Interpretation.** Headings are for convenience only. The word "including" means "including without limitation."
+
+**11.6 Mandatory Law.** Nothing in this License is intended to override mandatory provisions of applicable law. If a provision conflicts with a mandatory legal requirement, that requirement shall prevail to the extent of the conflict.
 
 ---
 
 ## 12. Contact and Permission Requests
 
-To request Written Permission or a commercial license, contact the Copyright Holder at: **[INSERT EMAIL / CONTACT METHOD]**.
+To request Written Permission or a commercial license, contact the Copyright Holder at:
 
-Include your name, the NOVA product concerned, the intended activity, whether it is commercial, and the intended duration.
+**abhisheksahanibuilds@gmail.com**
+
+Include:
+
+- Your name.
+- The NOVA product or component concerned.
+- The intended activity.
+- Whether the intended use is commercial or non-commercial.
+- The intended duration.
+- Any other relevant details about the permission requested.
+
+Submitting a request does not itself grant permission. Permission exists only after explicit approval by the Copyright Holder in accordance with Section 5.
 
 ---
 

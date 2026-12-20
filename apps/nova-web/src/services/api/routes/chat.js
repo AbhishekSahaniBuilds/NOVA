@@ -70,7 +70,7 @@ async function sendStreamingRequest({
   } catch (error) {
     if (error.name === "AbortError") throw error;
 
-    throw new Error("Unable to connect to NOVA backend.", {
+    throw new Error("Unable to connect to NOVA Server.", {
       cause: error,
     });
   }
@@ -80,7 +80,7 @@ async function sendStreamingRequest({
   }
 
   if (!response.body) {
-    throw new Error("The backend did not provide a readable response stream.");
+    throw new Error("NOVA Server did not provide a readable response stream.");
   }
 
   onStart?.();

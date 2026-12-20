@@ -25,8 +25,8 @@ debug_enabled = settings.debug and settings.app_env.strip().lower() in {
 # ============================================================
 
 app = FastAPI(
-    title="NOVA API",
-    description=("Neural Omni Vector Assistant backend server. "),
+    title="NOVA Server API",
+    description=("NOVA Server API for Neural Omni Vector Assistant."),
     version="1.0.0",
     debug=debug_enabled,
     lifespan=lifespan,

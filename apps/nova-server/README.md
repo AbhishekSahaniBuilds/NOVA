@@ -1,17 +1,17 @@
-# NOVA Backend
+# NOVA Server
 
-The **NOVA Backend** handles the core processing behind NOVA (Neural Omni Vector Assistant). It connects applications to AI providers and the database, managing authentication, conversations, messages, AI responses, and tool coordination.
+The **NOVA Server** handles the core processing behind NOVA (Neural Omni Vector Assistant). It connects applications to AI providers and the database, managing authentication, conversations, messages, AI responses, and tool coordination.
 
 It is built with a modular structure, keeping API endpoints, application logic, AI workflows, and database operations organized and maintainable.
 
-For detailed information about its architecture, AI workflows, database, configuration, and development, visit the [NOVA Backend Documentation](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend).
+For project-level context, see the [NOVA project README](../../README.md).
 
 ## Tech Stack
 
 | Technology    | Purpose                   |
 | ------------- | ------------------------- |
 | Python        | Main programming language |
-| FastAPI       | Backend API framework     |
+| FastAPI       | NOVA Server API framework |
 | Groq          | Primary AI provider       |
 | Google Gemini | Secondary AI provider     |
 | MongoDB       | Database                  |
@@ -20,7 +20,7 @@ For detailed information about its architecture, AI workflows, database, configu
 
 ## Architecture
 
-The backend is organized into modules with clearly defined responsibilities.
+NOVA Server is organized into modules with clearly defined responsibilities.
 
 | Module     | Responsibility                                |
 | ---------- | --------------------------------------------- |
@@ -40,13 +40,13 @@ The backend is organized into modules with clearly defined responsibilities.
 - Python
 - MongoDB connection
 - Groq API key
-- Google AI Studio API key
+- Google AI Studio API key (optional for Gemini integration)
 
 ### 1. Clone the Repository (if not already cloned)
 
 ```bash
 git clone https://github.com/AbhishekSahaniBuilds/NOVA.git
-cd NOVA/apps/backend
+cd NOVA/apps/nova-server
 ```
 
 ### 2. Create a Virtual Environment
@@ -68,7 +68,7 @@ python3 -m venv .venv
 **Windows:**
 
 ```powershell
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux:**
@@ -89,7 +89,7 @@ Create a `.env` file and copy the contents of `.env.example` into it.
 
 Fill in the required values, including database credentials, AI provider keys, and the JWT secret.
 
-### 5. Run the Backend
+### 5. Run NOVA Server
 
 ```bash
 python -m app.main
@@ -103,23 +103,26 @@ python -m uvicorn app.main:app --reload
 
 ## API
 
-The API base address depends on where the backend is running.
+The API base address depends on where NOVA Server is running.
 
 | Resource          | Path             |
 | ----------------- | ---------------- |
 | API documentation | `/docs`          |
 | Health check      | `/api/v1/health` |
 
-The health endpoint provides information about the backend and the status of its connected services.
+The health endpoint provides information about NOVA Server and the status of its connected services.
+
+The health status is `ok` only when MongoDB and Groq are connected. Gemini is reported separately and is optional.
 
 ## Project Information
 
 - **Project:** NOVA
-- **Component:** Backend
+- **Component:** NOVA Server
 - **Author:** Abhishek Sahani
-- **Version:** v1
+- **Version:** 1.0.0
+- **API Version:** v1
 - **Repository:** [NOVA on GitHub](https://github.com/AbhishekSahaniBuilds/NOVA)
-- **Documentation:** [NOVA Backend Documentation](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA/backend)
+- **Documentation:** [NOVA project README](../../README.md)
 
 ## License
 
@@ -127,6 +130,6 @@ The health endpoint provides information about the backend and the status of its
 
 Copyright © 2026 Abhishek Sahani. All rights reserved.
 
-See the repository's [LICENCE](../../LICENCE) file for usage permissions and restrictions.
+See the repository's [LICENSE](../../LICENSE) file for usage permissions and restrictions.
 
 Third-party dependencies and assets remain subject to their respective licenses.

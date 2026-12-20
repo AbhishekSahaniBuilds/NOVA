@@ -20,20 +20,20 @@ export function initializeAPI() {
     try {
       health = await checkAPIHealth();
     } catch (error) {
-      throw new Error(`Backend health check request failed: ${error.message}`, {
+      throw new Error(`NOVA Server health check request failed: ${error.message}`, {
         cause: error,
       });
     }
 
     if (!health || health.status !== "ok") {
       throw new Error(
-        `Backend health check failed. Received status: ${health?.status ?? "Invalid response"}`,
+        `NOVA Server health check failed. Received status: ${health?.status ?? "Invalid response"}`,
       );
     }
 
     if (health.version !== API_VERSION) {
       throw new Error(
-        `API version mismatch. Frontend: ${API_VERSION}, Backend: ${health.version ?? "Unknown"}`,
+        `API version mismatch. Frontend: ${API_VERSION}, NOVA Server: ${health.version ?? "Unknown"}`,
       );
     }
 

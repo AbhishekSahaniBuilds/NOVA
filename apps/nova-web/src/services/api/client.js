@@ -88,7 +88,7 @@ async function sendRequest(url, options, accessToken = null) {
   try {
     response = await fetch(url, createRequestOptions(options, accessToken));
   } catch (error) {
-    throw new Error("Unable to connect to NOVA backend.", {
+    throw new Error("Unable to connect to NOVA Server.", {
       cause: error,
     });
   }

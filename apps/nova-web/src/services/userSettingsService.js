@@ -34,7 +34,7 @@ function extractSettings(response) {
     typeof response.settings !== "object" ||
     Array.isArray(response.settings)
   ) {
-    throw new Error("Invalid user settings response from NOVA backend.");
+    throw new Error("Invalid user settings response from NOVA Server.");
   }
 
   return response.settings;
@@ -131,7 +131,7 @@ export async function updateUserSettings(accessToken, newSettings) {
     return cloneSettings(settingsCache);
   }
 
-  throw new Error("Invalid settings update response from NOVA backend.");
+  throw new Error("Invalid settings update response from NOVA Server.");
 }
 
 export function invalidateUserSettingsCache() {

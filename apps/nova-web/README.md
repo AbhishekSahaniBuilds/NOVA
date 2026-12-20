@@ -2,11 +2,11 @@
 
 **NOVA Web** provides a browser-based way to interact with NOVA (Neural Omni Vector Assistant).
 
-It includes features such as AI conversations, account management, settings, and other available tools. The application communicates with the NOVA backend through its API for authentication, data management, and AI processing.
+It includes features such as AI conversations, account management, settings, and other available tools. The application communicates with NOVA Server through its API for authentication, data management, and AI processing.
 
 The frontend is built with React and Vite, with a focus on a responsive interface, modular components, and maintainable application logic.
 
-For more information about NOVA and its technical documentation, visit the [NOVA Documentation Website](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA).
+For project-level context, see the [NOVA project README](../../README.md).
 
 ## Tech Stack
 
@@ -46,13 +46,13 @@ The internal folder structure may evolve as development continues. The modules a
 
 - Node.js
 - npm
-- A running NOVA backend or an accessible backend API
+- A running NOVA Server or an accessible server API
 
 ### 1. Clone the Repository (if not already cloned)
 
 ```bash
 git clone https://github.com/AbhishekSahaniBuilds/NOVA.git
-cd NOVA/apps/frontend-web
+cd NOVA/apps/nova-web
 ```
 
 ### 2. Install Dependencies
@@ -79,9 +79,16 @@ cp .env.development.example .env.development
 cp .env.production.example .env.production
 ```
 
-Configure the required environment variables, including the backend API address.
+**Windows PowerShell:**
 
-For example, `VITE_API_BASE_URL` should point to the appropriate NOVA backend.
+```powershell
+Copy-Item .env.development.example .env.development
+Copy-Item .env.production.example .env.production
+```
+
+Configure the required environment variables, including the NOVA Server API address.
+
+Set `VITE_API_URL` to the NOVA Server origin, such as `http://127.0.0.1:8000`. Do not include `/api/v1`; NOVA Web adds the API version path.
 
 Never put private API keys, database credentials, or other server-side secrets in frontend environment variables. Vite exposes variables prefixed with `VITE_` to the browser.
 
@@ -107,6 +114,12 @@ To preview the production build locally:
 npm run preview
 ```
 
+### 6. Run Linting
+
+```bash
+npm run lint
+```
+
 ## Project Information
 
 - **Project:** NOVA
@@ -114,7 +127,7 @@ npm run preview
 - **Author:** Abhishek Sahani
 - **Version:** 0.1.0
 - **Repository:** [NOVA on GitHub](https://github.com/AbhishekSahaniBuilds/NOVA)
-- **Documentation:** [NOVA Documentation](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA)
+- **Documentation:** [NOVA project README](../../README.md)
 
 ## License
 
@@ -122,6 +135,6 @@ npm run preview
 
 Copyright © 2026 Abhishek Sahani. All rights reserved.
 
-See the repository's [LICENCE](../../LICENCE) file for usage permissions and restrictions.
+See the repository's [LICENSE](../../LICENSE) file for usage permissions and restrictions.
 
 Third-party dependencies and assets remain subject to their respective licenses.

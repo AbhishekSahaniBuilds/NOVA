@@ -26,7 +26,7 @@ NOVA includes applications and shared components that work together.
 | Product / Component | Description                                                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **NOVA Web**        | A browser-based application for interacting with NOVA's capabilities.                                              |
-| **NOVA Backend**    | The backend service currently powering NOVA Web, handling APIs, AI workflows, authentication, and data management. |
+| **NOVA Server**     | The server-side service currently powering NOVA Web, handling APIs, AI workflows, authentication, and data management. |
 
 More products and capabilities may be introduced as development progresses.
 
@@ -36,10 +36,9 @@ The current repository is organized as follows:
 
 ```text
 NOVA/
-├── .github/
 ├── apps/
-│   ├── backend/
-│   └── frontend-web/
+│   ├── nova-server/
+│   └── nova-web/
 ├── packages/
 │   └── brand-assets/
 │       ├── fonts/
@@ -47,7 +46,7 @@ NOVA/
 │       ├── logos/
 │       └── styles/
 ├── .gitignore
-├── LICENCE
+├── LICENSE
 └── README.md
 ```
 
@@ -63,7 +62,7 @@ For the currently available applications:
 - Node.js and npm
 - MongoDB
 - Groq API key
-- Google AI Studio API key
+- Google AI Studio API key (optional for Gemini integration)
 
 ### 1. Clone the Repository
 
@@ -72,23 +71,24 @@ git clone https://github.com/AbhishekSahaniBuilds/NOVA.git
 cd NOVA
 ```
 
-### 2. Set Up the Backend
+### 2. Set Up NOVA Server
 
-Navigate to `apps/backend` and follow the setup instructions in its README.
+Navigate to `apps/nova-server` and follow the setup instructions in its README.
 
-[Backend README](apps/backend/README.md)
+[NOVA Server README](apps/nova-server/README.md)
 
 ### 3. Set Up NOVA Web
 
-Navigate to `apps/frontend-web` and follow the setup instructions in its README.
+Navigate to `apps/nova-web` and follow the setup instructions in its README.
 
-[NOVA Web README](apps/frontend-web/README.md)
+[NOVA Web README](apps/nova-web/README.md)
 
 ## Documentation
 
-Technical documentation, development guides, and additional project information are maintained separately.
+Component setup and technical details are documented in the component READMEs:
 
-Visit the [NOVA Documentation Website](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA).
+- [NOVA Server README](apps/nova-server/README.md)
+- [NOVA Web README](apps/nova-web/README.md)
 
 ## Project Information
 
@@ -97,7 +97,7 @@ Visit the [NOVA Documentation Website](https://abhisheksahanibuilds.github.io/Do
 - **Tagline:** One Intelligence. Infinite Control.
 - **Author:** Abhishek Sahani
 - **Repository:** [NOVA on GitHub](https://github.com/AbhishekSahaniBuilds/NOVA)
-- **Documentation:** [NOVA Documentation](https://abhisheksahanibuilds.github.io/Doc-Stack/projects/NOVA)
+- **Documentation:** [NOVA Server README](apps/nova-server/README.md) and [NOVA Web README](apps/nova-web/README.md)
 
 ## License
 
@@ -107,6 +107,6 @@ Copyright © 2026 Abhishek Sahani. All rights reserved.
 
 NOVA is distributed under a custom proprietary license.
 
-See the [LICENCE](LICENCE) file for usage permissions, restrictions, and other licensing terms.
+See the [LICENSE](LICENSE) file for usage permissions, restrictions, and other licensing terms.
 
 Third-party components and assets remain subject to their respective licenses.

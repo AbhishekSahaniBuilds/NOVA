@@ -7,7 +7,7 @@ router = APIRouter()
 
 @router.get(
     "/",
-    summary="Check backend health",
+    summary="Check NOVA Server health",
     description="Report application status and connectivity for required services.",
 )
 async def health_check(request: Request):

@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     configure_logging()
     logger.info("================Starting Server================")
-    logger.info("Backend startup initiated.")
+    logger.info("NOVA Server startup initiated.")
 
     app.state.groq_client = None
     app.state.gemini_client = None
@@ -83,16 +83,16 @@ async def lifespan(app: FastAPI):
                 logger.exception("Gemini client initialization failed.")
 
         if mongodb_ready and groq_ready:
-            logger.info("Backend startup completed.")
+            logger.info("NOVA Server startup completed.")
         else:
             logger.error(
-                "Backend startup completed with required dependencies unavailable."
+                "NOVA Server startup completed with required dependencies unavailable."
             )
 
         yield
 
     finally:
-        logger.info("Backend shutdown initiated.")
+        logger.info("NOVA Server shutdown initiated.")
         shutdown_failed = False
 
         if app.state.gemini_client is not None:
@@ -118,7 +118,7 @@ async def lifespan(app: FastAPI):
                 logger.exception("MongoDB disconnection failed.")
 
         if shutdown_failed:
-            logger.error("Backend shutdown completed with errors.")
+            logger.error("NOVA Server shutdown completed with errors.")
         else:
-            logger.info("Backend shutdown completed.")
+            logger.info("NOVA Server shutdown completed.")
         logger.info("================Server Stopped================")
