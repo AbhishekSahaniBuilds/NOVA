@@ -1,16 +1,13 @@
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
-
-from bson import ObjectId
-
 from app.api.v1.dependencies.authentication import get_current_user
 from app.api.v1.schemas import auth
 from app.core.config import settings
 from app.core.security import decode_token
 from app.database.user_operations import get_user_by_id
 from app.services import auth_service
+from bson import ObjectId
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 
 router = APIRouter()
-
 
 REFRESH_COOKIE_NAME = "user_session"
 REFRESH_COOKIE_PATH = "/api/v1/auth"
@@ -24,6 +21,10 @@ def _secure_refresh_cookie() -> bool:
     }
 
 
+def _refresh_cookie_samesite() -> str:
+    return "none" if _secure_refresh_cookie() else "lax"
+
+
 def set_refresh_cookie(response: Response, refresh_token: str) -> None:
     response.set_cookie(
         key=REFRESH_COOKIE_NAME,
@@ -31,7 +32,7 @@ def set_refresh_cookie(response: Response, refresh_token: str) -> None:
         max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
         httponly=True,
         secure=_secure_refresh_cookie(),
-        samesite="lax",
+        samesite=_refresh_cookie_samesite(),
         path=REFRESH_COOKIE_PATH,
     )
 
@@ -42,7 +43,7 @@ def clear_refresh_cookie(response: Response) -> None:
         path=REFRESH_COOKIE_PATH,
         httponly=True,
         secure=_secure_refresh_cookie(),
-        samesite="lax",
+        samesite=_refresh_cookie_samesite(),
     )
 
 
@@ -279,7 +280,7 @@ async def logout_user(
     if not refresh_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Refresh token is missing",
+            detail="Refresh session is missing",
         )
 
     database = getattr(request.app.state, "mongodb_database", None)
