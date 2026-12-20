@@ -8,36 +8,41 @@ import Download from "../../pages/download/Download.jsx";
 import Home from "../../pages/home/Home.jsx";
 import userRoutes from "../../pages/user/router/index.jsx";
 
-const router = createBrowserRouter([
+const router = createBrowserRouter(
+  [
+    {
+      element: <PublicLayout />,
+      children: [
+        {
+          path: "/",
+          element: <Home />,
+        },
+        {
+          path: "/download",
+          element: <Download />,
+        },
+        {
+          path: "/login",
+          element: <Login />,
+        },
+        {
+          path: "/register",
+          element: <Register />,
+        },
+      ],
+    },
+    {
+      element: <ProtectedRoute />,
+      children: [...userRoutes],
+    },
+    {
+      path: "*",
+      element: <Navigate to="/" replace />,
+    },
+  ],
   {
-    element: <PublicLayout />,
-    children: [
-      {
-        path: "/",
-        element: <Home />,
-      },
-      {
-        path: "/download",
-        element: <Download />,
-      },
-      {
-        path: "/login",
-        element: <Login />,
-      },
-      {
-        path: "/register",
-        element: <Register />,
-      },
-    ],
+    basename: "/NOVA",
   },
-  {
-    element: <ProtectedRoute />,
-    children: [...userRoutes],
-  },
-  {
-    path: "*",
-    element: <Navigate to="/" replace />,
-  },
-]);
+);
 
 export default router;
