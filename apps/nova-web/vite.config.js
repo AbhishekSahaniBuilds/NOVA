@@ -7,6 +7,7 @@ const currentDirectory = dirname(fileURLToPath(import.meta.url));
 const novaRoot = resolve(currentDirectory, "../../");
 
 export default defineConfig({
+  base: "/NOVA/",
   plugins: [react()],
   server: {
     fs: {
