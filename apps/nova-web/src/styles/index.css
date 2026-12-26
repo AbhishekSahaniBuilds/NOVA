@@ -1,4 +1,7 @@
 :root {
+  --font-sans: "Geist", sans-serif;
+  --font-mono: "JetBrainsMono", monospace;
+
   font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -14,9 +17,9 @@ html {
   min-width: 320px;
   min-height: 100%;
   scroll-behavior: smooth;
-
   scrollbar-width: none;
 }
+
 html::-webkit-scrollbar {
   display: none;
 }
@@ -27,6 +30,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 button,

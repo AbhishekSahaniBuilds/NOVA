@@ -1,6 +1,11 @@
 .messageRow {
   width: 100%;
   display: flex;
+  font-family: var(--font-primary, "Geist", sans-serif);
+}
+
+.messageRow * {
+  font-family: inherit;
 }
 
 .userRow {
@@ -61,6 +66,7 @@
   margin: 18px 0 10px;
   color: var(--text-primary, #cdd6f4);
   line-height: 1.4;
+  font-weight: 700;
 }
 
 .messageContent h1 {
@@ -99,7 +105,7 @@
 }
 
 .messageContent strong {
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text-primary, #ffffff);
 }
 
@@ -125,7 +131,7 @@
 
 .messageContent th {
   background: var(--elevated, #1d1828);
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .inlineCode {
@@ -134,9 +140,7 @@
   border-radius: 5px;
   background: var(--elevated, #1d1828);
   color: var(--highlight, #d7c4ff);
-  font-family:
-    JetBrains Mono,
-    monospace;
+  font-family: var(--font-mono, "JetBrainsMono", monospace) !important;
   font-size: 0.88em;
 }
 
@@ -147,6 +151,7 @@
   border: 1px solid var(--border, #30283d);
   border-radius: 10px;
   background: #14111d;
+  font-family: var(--font-mono, "JetBrainsMono", monospace);
 }
 
 .codeHeader {
@@ -166,6 +171,7 @@
   font-weight: 600;
   text-transform: lowercase;
   letter-spacing: 0.04em;
+  font-family: var(--font-mono, "JetBrainsMono", monospace);
 }
 
 .copyButton {
@@ -178,7 +184,7 @@
   border-radius: 5px;
   background: transparent;
   color: var(--text-secondary, #a6adc8);
-  font-family: inherit;
+  font-family: var(--font-primary, "Geist", sans-serif);
   font-size: 11px;
   cursor: pointer;
   transition:
@@ -196,7 +202,20 @@
   outline-offset: 2px;
 }
 
+.codeBlock {
+  background: #14111d;
+  border: 1px solid var(--border, #30283d);
+  overflow-x: auto;
+  font-family: var(--font-mono, "JetBrainsMono", monospace);
+}
+
 .codeBlock,
+.codeBlock pre,
+.codeBlock code,
+.codeBlock span {
+  font-family: var(--font-mono, "JetBrainsMono", monospace) !important;
+}
+
 .codeBlock pre,
 .codeBlock code,
 .codeBlock span {
@@ -204,19 +223,8 @@
   background-image: none !important;
 }
 
-.codeBlock {
-  background: #14111d !important;
-  border: 1px solid var(--border, #30283d);
-  overflow-x: auto;
-}
-
 .codeBlock pre {
   margin: 0 !important;
-  background: transparent !important;
-}
-
-.codeBlock code {
-  background: transparent !important;
 }
 
 @media (max-width: 600px) {

@@ -16,7 +16,7 @@ export default function PublicHeader() {
       <nav className={styles.nav} aria-label="Primary">
         <Link to="/">Home</Link>
         <Link to="/download">Download</Link>
-        <Link to="/about">About</Link>
+        <Link to="/dashboard">Dashboard</Link>
       </nav>
 
       <div className={styles.headerActions}>

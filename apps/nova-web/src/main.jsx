@@ -7,23 +7,26 @@ import appleTouchIcon from "../../../packages/brand-assets/icons/web/generated/a
 import "../../../packages/brand-assets/styles/fonts.css";
 import App from "./app/App.jsx";
 import { initializeAPI } from "./services/api/index.js";
-import "./styles/theme.css";
 import "./styles/index.css";
+import "./styles/theme.css";
 
 const icons = [
   {
+    id: "favicon-32",
     rel: "icon",
     type: "image/png",
     sizes: "32x32",
     href: favicon32,
   },
   {
+    id: "favicon-16",
     rel: "icon",
     type: "image/png",
     sizes: "16x16",
     href: favicon16,
   },
   {
+    id: "apple-touch-icon",
     rel: "apple-touch-icon",
     type: "image/png",
     sizes: "180x180",
@@ -31,15 +34,19 @@ const icons = [
   },
 ];
 
-icons.forEach(({ rel, type, sizes, href }) => {
-  const link = document.createElement("link");
+icons.forEach(({ id, rel, type, sizes, href }) => {
+  let link = document.getElementById(id);
+
+  if (!link) {
+    link = document.createElement("link");
+    link.id = id;
+    document.head.appendChild(link);
+  }
 
   link.rel = rel;
-  if (type) link.type = type;
-  if (sizes) link.sizes = sizes;
+  link.type = type;
+  link.sizes = sizes;
   link.href = href;
-
-  document.head.appendChild(link);
 });
 
 const root = createRoot(document.getElementById("root"));
@@ -47,13 +54,17 @@ const root = createRoot(document.getElementById("root"));
 async function startApplication() {
   try {
     await initializeAPI();
-
     root.render(<App />);
-  } catch {
+  } catch (error) {
+    console.error("NOVA initialization failed:", error);
+
     root.render(
       <main>
         <h1>Unable to start NOVA</h1>
-        <p>We could not connect to NOVA Server. Please try again.</p>
+        <p>
+          We could not connect to NOVA Server. Please check your connection and
+          try again.
+        </p>
         <button onClick={() => window.location.reload()}>Retry</button>
       </main>,
     );

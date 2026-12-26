@@ -103,7 +103,7 @@ Where a "You CAN" item and a "You CANNOT" item appear to conflict, the more rest
 - Claim to be the original creator of NOVA.
 - Remove, alter, or falsify copyright, attribution, or licensing notices that appear in the Licensed Materials.
 - Present any modification, fork, or Derivative Work as an official NOVA release, or as endorsed by or affiliated with the Copyright Holder, without Written Permission.
-- Publish, distribute, or commercialize any Derivative Work, except as allowed by Written Permission.
+- Publish, distribute, or commercialize any Derivative Work, except as allowed by Written Permission or the limited contribution process in Section 4.10.
 
 **No percentage threshold.**
 
@@ -148,10 +148,10 @@ The restrictions imposed on other users by this License do not restrict the Copy
 
 **You CANNOT:**
 
-- Redistribute, publish, or make available the original or modified source code, or any substantial part of it, without Written Permission.
+- Redistribute, publish, or make available the original or modified source code, or any substantial part of it, without Written Permission, except for an authorized contribution submitted under Section 4.10.
 - Republish compiled applications, builds, packages, containers, or binaries of NOVA without Written Permission.
 - Sell, sublicense, rent, lease, or commercially distribute NOVA.
-- Publish forks, mirrors, or modified versions, publicly or to any third party, without Written Permission.
+- Publish forks, mirrors, or modified versions, publicly or to any third party, without Written Permission, except for an authorized contribution submitted under Section 4.10.
 - Publish any fork or modified version as an independently owned NOVA product.
 
 **Platform forks.**
@@ -230,6 +230,47 @@ NOVA includes Third-Party Components, including libraries, frameworks, fonts, ic
 - Third-Party Components remain subject to their original licenses even when included in NOVA, its source code, production builds, or other distributions.
 
 You are responsible for complying with the licenses applicable to your use of Third-Party Components.
+
+### 4.10 Contributions to NOVA
+
+The Copyright Holder may accept contributions from individuals through the official NOVA repository or another channel expressly designated by the Copyright Holder. This Section establishes a limited, controlled contribution process. It does not make NOVA an open-source project or grant general redistribution rights.
+
+**You CAN:**
+
+- Report bugs, suggest features, propose improvements, and discuss ideas through the official project channels, subject to the rules of those platforms.
+- Ask the Copyright Holder for permission to prepare and submit a code, documentation, design, or other contribution.
+- Submit a contribution through a pull request or another method only after receiving the Copyright Holder's prior Written Permission for that contribution.
+- Identify yourself accurately as the author of original material you created and contributed.
+
+**You CANNOT:**
+
+- Assume that the existence of a public repository, an enabled issue tracker, or an enabled pull-request feature authorizes a contribution.
+- Submit or publish a pull request containing Licensed Materials or a Derivative Work without the prior Written Permission required by this Section.
+- Treat a bug report, suggestion, discussion, or contribution proposal as permission to modify, publish, distribute, or deploy NOVA.
+- Claim ownership of NOVA or imply that your contribution makes you an owner, maintainer, representative, or official spokesperson for NOVA.
+- Use a contribution submission to bypass the restrictions on forks, redistribution, public-facing deployments, or commercial use.
+
+**Permission and review process.**
+
+1. Before preparing or submitting a contribution that contains, modifies, or is based on Licensed Materials, you must request permission from the Copyright Holder.
+2. The request must identify the contributor, the NOVA component concerned, the proposed changes, and the intended submission method.
+3. The Copyright Holder may approve, reject, limit, or request changes to a proposed contribution. No response, review activity, or discussion constitutes approval.
+4. Written Permission must expressly authorize the preparation and submission of the specific contribution. It may impose additional conditions.
+5. A pull request or other submission may be reviewed, revised, declined, or closed. Permission to submit does not guarantee acceptance or integration.
+6. Only contributions expressly accepted by the Copyright Holder become part of an official NOVA release.
+
+**Rights in contributed material.**
+
+- You retain ownership of original material that you independently create, subject to applicable law and any rights belonging to third parties.
+- By submitting a contribution after receiving the required Written Permission, you grant the Copyright Holder a non-exclusive, worldwide, perpetual, irrevocable, royalty-free license to use, reproduce, modify, adapt, create derivative works from, publicly display, perform, distribute, make available, and sublicense that contributed material as part of NOVA, its documentation, and official NOVA products and services, including versions released under different licensing terms.
+- This contribution license does not transfer ownership of your original material to the Copyright Holder.
+- You confirm that you have the rights and authority needed to submit the contribution and grant the rights stated above. You must identify any third-party material included in your contribution and provide its applicable license information.
+- Do not submit confidential information, credentials, personal data belonging to others, or material that you do not have permission to contribute.
+- Unless separately agreed in writing, contributions are voluntary and unpaid. The Copyright Holder is not required to accept, maintain, release, or provide support for any contribution.
+
+**No automatic maintainer status.**
+
+Submitting or having a contribution accepted does not grant repository access, maintainer status, decision-making authority, ownership, endorsement, or permission to make further contributions. Each future contribution remains subject to this Section and any applicable Written Permission.
 
 ### 4.9 Production Builds
 

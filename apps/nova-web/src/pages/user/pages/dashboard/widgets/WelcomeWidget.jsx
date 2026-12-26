@@ -1,6 +1,5 @@
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Orbit, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import novaIcon from "../../../../../../../../packages/brand-assets/icons/web/generated/32x32.png";
 import styles from "./WelcomeWidget.module.css";
 
 export default function WelcomeWidget({ username = "" }) {
@@ -28,7 +27,7 @@ export default function WelcomeWidget({ username = "" }) {
         <div className={styles.orbitOuter} />
         <div className={styles.orbitInner} />
         <div className={styles.core}>
-          <img className={styles.logo} src={novaIcon} alt="NOVA" />
+          <Orbit />
         </div>
       </div>
     </section>
