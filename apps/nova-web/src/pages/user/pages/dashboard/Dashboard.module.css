@@ -14,9 +14,23 @@
   box-sizing: border-box;
 }
 .widgetGrid {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 18px);
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+.welcome,
+.tips {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.quickActions,
+.workspace {
+  min-width: 0;
 }
 
 .header {
@@ -195,6 +209,17 @@
 }
 
 @media (max-width: 700px) {
+  .widgetGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome,
+  .tips,
+  .quickActions,
+  .workspace {
+    grid-column: 1;
+  }
+
   .header {
     align-items: flex-start;
     flex-direction: column;

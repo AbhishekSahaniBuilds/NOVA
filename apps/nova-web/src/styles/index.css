@@ -27,10 +27,12 @@ html::-webkit-scrollbar {
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: var(--background);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  overflow-x: clip;
 }
 
 button,

@@ -186,7 +186,7 @@
 
 @media (max-width: 600px) {
   .page {
-    padding: 18px 16px 14px;
+    padding: 18px 16px max(14px, env(safe-area-inset-bottom));
   }
 
   .messages {
@@ -214,5 +214,9 @@
 
   .messageInput {
     font-size: 14px;
+  }
+
+  .composerHint {
+    margin-top: 8px;
   }
 }

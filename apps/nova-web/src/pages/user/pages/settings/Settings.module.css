@@ -598,6 +598,8 @@
 .deleteDialog {
   width: 100%;
   max-width: 430px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
   padding: 25px;
   color: #e9e2f3;
   background: #14111d;
@@ -714,6 +716,15 @@
 
   .deleteDialog {
     padding: 21px;
+  }
+
+  .deleteDialogActions {
+    flex-direction: column-reverse;
+  }
+
+  .cancelDeleteButton,
+  .confirmDeleteButton {
+    width: 100%;
   }
 }
 

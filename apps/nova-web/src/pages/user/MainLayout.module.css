@@ -37,6 +37,7 @@
   min-width: 0;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: contain;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border);
   transition:
@@ -95,9 +96,9 @@
 
 .mobileClose {
   display: none;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   place-items: center;
   border: 1px solid var(--border);
@@ -398,9 +399,9 @@
 
 .sidebarToggle {
   display: grid;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   place-items: center;
   border: 1px solid var(--border);
@@ -491,7 +492,7 @@
     left: 0;
     bottom: 0;
     z-index: 50;
-    width: min(280px, 84vw);
+    width: min(300px, 88vw);
     flex: none;
     height: 100dvh;
     transform: translateX(-100%);
@@ -527,13 +528,13 @@
   }
 
   .header {
-    flex: 0 0 66px;
+    flex: 0 0 68px;
     padding: 0 16px;
   }
 
   .brandHeader {
-    height: 66px;
-    min-height: 66px;
+    height: 68px;
+    min-height: 68px;
     padding: 0 16px 0 20px;
   }
 }
