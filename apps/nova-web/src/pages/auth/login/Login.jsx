@@ -28,9 +28,17 @@ export default function Login() {
     event.preventDefault();
     if (submitting.current) return;
 
-    submitting.current = true;
     setError("");
+
+    if (username.trim().length < 3) {
+      setError("Username should have at least 3 characters");
+      return;
+    } else if (password.length < 8) {
+      setError("Password should have at least 8 characters");
+      return;
+    }
     setLoading(true);
+    submitting.current = true;
 
     try {
       await login(username.trim(), password);

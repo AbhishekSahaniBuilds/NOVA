@@ -1,5 +1,9 @@
 import { invalidateSession, refreshSession } from "../../authService.js";
-import { APIError, apiRequest } from "../client.js";
+import {
+  APIError,
+  apiRequest,
+  createRequestOptions,
+} from "../client.js";
 import { API_URL } from "../config.js";
 
 async function getResponseError(response) {
@@ -51,22 +55,25 @@ async function sendStreamingRequest({
   let response;
 
   try {
-    response = await fetch(`${API_URL}/chat/`, {
-      method: "POST",
-      credentials: "include",
-      cache: "no-store",
-      signal,
-      headers: {
-        Accept: "text/event-stream",
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        conversation_id,
-        content,
-        control_mode: false,
-      }),
-    });
+    response = await fetch(
+      `${API_URL}/chat/`,
+      createRequestOptions(
+        {
+          method: "POST",
+          signal,
+          headers: {
+            Accept: "text/event-stream",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            conversation_id,
+            content,
+            control_mode: false,
+          }),
+        },
+        token,
+      ),
+    );
   } catch (error) {
     if (error.name === "AbortError") throw error;
 

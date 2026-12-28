@@ -33,6 +33,36 @@ NOVA Server is organized into modules with clearly defined responsibilities.
 | `prompts`  | AI system prompts                             |
 | `models`   | AI input and output structures                |
 
+## Frontend Identification and Capabilities
+
+Every request to `/api/v1` must include `X-NOVA-Client`. NOVA Web sends
+`X-NOVA-Client: web`, and NOVA Desktop uses `X-NOVA-Client: desktop`.
+
+The server validates the header through a centralized FastAPI dependency and
+stores a `FrontendContext` on the request. The header identifies the requested
+frontend context; it is not authentication. Authorization and account checks
+remain separate, and a desktop identifier alone does not grant access to
+sensitive operations.
+
+Frontend capabilities are registered centrally in `app/core/frontend.py`.
+Currently:
+
+| Frontend | Capabilities |
+| -------- | ------------ |
+| `web`    | Standard conversational and account functionality |
+| `desktop` | Standard functionality plus `control_mode` |
+
+Control Mode requests from web clients are rejected with HTTP 403. Desktop
+requests can request Control Mode only after normal authentication and
+authorization. NOVA Server does not execute native desktop operations; desktop
+execution remains in the desktop application layer.
+
+To register a future frontend, add it to `FrontendIdentifier` and add its
+capability set to `FRONTEND_CAPABILITIES`. To introduce a new capability, add
+it to `FrontendCapability`, assign it to the appropriate frontend capability
+sets, and gate the relevant route or service with
+`require_frontend_capability`.
+
 ## Getting Started
 
 ### Requirements

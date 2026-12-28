@@ -90,6 +90,10 @@ Configure the required environment variables, including the NOVA Server API addr
 
 Set `VITE_API_URL` to the NOVA Server origin, such as `http://127.0.0.1:8000`. Do not include `/api/v1`; NOVA Web adds the API version path.
 
+The centralized API client sends `X-NOVA-Client: web` with every request,
+including streaming chat requests. This header identifies NOVA Web to the
+server and does not replace authentication.
+
 Never put private API keys, database credentials, or other server-side secrets in frontend environment variables. Vite exposes variables prefixed with `VITE_` to the browser.
 
 ### 4. Run the Development Server

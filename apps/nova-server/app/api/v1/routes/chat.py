@@ -7,8 +7,13 @@ from fastapi.responses import StreamingResponse
 
 from app.agents.chat_agent import process_chat, stream_chat
 from app.api.v1.dependencies.authentication import get_current_user
+from app.api.v1.dependencies.frontend import (
+    get_frontend_context,
+    require_frontend_capability,
+)
 from app.api.v1.routes.conversations import get_database
 from app.api.v1.schemas.messages import CreateMessageSchema
+from app.core.frontend import FrontendCapability, FrontendContext
 from app.models.prompt import UserPrompt
 from app.services import conversation_service, message_service
 
@@ -58,9 +63,16 @@ def encode_sse(data: dict) -> str:
 async def chat(
     prompt: UserPrompt,
     request: Request,
+    frontend_context: FrontendContext = Depends(get_frontend_context),
     current_user: dict = Depends(get_current_user),
 ):
     try:
+        if prompt.control_mode or prompt.tool_approval is not None:
+            require_frontend_capability(
+                frontend_context,
+                FrontendCapability.CONTROL_MODE,
+            )
+
         database = get_database(request)
         user_id = get_authenticated_user_id(current_user)
 

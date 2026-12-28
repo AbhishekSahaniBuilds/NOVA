@@ -31,7 +31,13 @@ export default function Register() {
     event.preventDefault();
     setError("");
 
-    if (password !== confirmPassword) {
+    if (username.trim().length < 3) {
+      setError("Username should have at least 3 characters");
+      return;
+    } else if (password.length < 8) {
+      setError("Password should have at least 8 characters");
+      return;
+    } else if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }

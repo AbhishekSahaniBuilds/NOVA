@@ -1,5 +1,8 @@
 import { API_URL } from "./config.js";
 
+export const NOVA_CLIENT_HEADER = "X-NOVA-Client";
+export const NOVA_CLIENT_IDENTIFIER = "web";
+
 let authHandlers = {
   getAccessToken: null,
   refreshSession: null,
@@ -38,12 +41,14 @@ function isAuthEndpoint(endpoint) {
   ].some((route) => path.endsWith(route));
 }
 
-function createRequestOptions(options, accessToken = null) {
+export function createRequestOptions(options, accessToken = null) {
   const headers = new Headers(options.headers || {});
 
   if (accessToken) {
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
+
+  headers.set(NOVA_CLIENT_HEADER, NOVA_CLIENT_IDENTIFIER);
 
   return {
     ...options,

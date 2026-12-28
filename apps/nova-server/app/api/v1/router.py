@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from app.api.v1.dependencies.frontend import get_frontend_context
 
 from app.api.v1.routes import (
     auth,
@@ -10,7 +12,9 @@ from app.api.v1.routes import (
     users,
 )
 
-v1_api_router = APIRouter()
+v1_api_router = APIRouter(
+    dependencies=[Depends(get_frontend_context)],
+)
 
 v1_api_router.include_router(root.router, tags=["Root"])
 v1_api_router.include_router(health.router, prefix="/health", tags=["Health"])
