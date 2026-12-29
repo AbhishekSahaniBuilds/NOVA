@@ -194,26 +194,11 @@
 }
 
 .submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 10px;
   width: 100%;
   min-height: var(--auth-control-height);
   margin-top: 4px;
   padding: 0 16px;
-  border: 1px solid var(--nova-primary);
-  border-radius: var(--auth-control-radius);
-  background: var(--nova-violet-deep);
-  color: #ffffff;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    transform 160ms ease;
 }
 
 @media (hover: hover) {

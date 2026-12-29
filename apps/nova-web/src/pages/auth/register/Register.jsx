@@ -77,14 +77,15 @@ export default function Register() {
               <p>Your NOVA account is ready. You can now sign in.</p>
             </div>
 
-            <button
+            <HighlightButton
               type="button"
+              to="/login"
               className={styles.submit}
-              onClick={() => navigate("/login", { replace: true })}
+              disabled={loading}
             >
               <span>Continue to sign in</span>
               <ArrowRight size={18} />
-            </button>
+            </HighlightButton>
 
             <p className={styles.successNote}>
               Your account has been created. You are not signed in yet.

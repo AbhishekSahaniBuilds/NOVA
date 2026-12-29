@@ -10,8 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
-
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import novaIcon from "../../../../../packages/brand-assets/icons/web/generated/32x32.png";
 import { UserSettingsProvider } from "../../contexts/UserSettingsContext.jsx";
 import { getCachedUser } from "../../services/authService.js";
@@ -182,7 +181,15 @@ function MainLayout() {
         >
           <div className={styles.brandHeader}>
             <div className={styles.brand}>
-              <img className={styles.logo} src={novaIcon} alt="NOVA" />
+              <Link
+                to="/home"
+                onClick={() => {
+                  if (isMobile) setMobileOpen(false);
+                }}
+              >
+                {" "}
+                <img className={styles.logo} src={novaIcon} alt="NOVA" />
+              </Link>
               <span className={styles.brandName}>NOVA</span>
             </div>
 

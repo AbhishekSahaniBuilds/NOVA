@@ -23,9 +23,9 @@ The goal is to build more than an assistant that simply answers questions. NOVA 
 
 NOVA includes applications and shared components that work together.
 
-| Product / Component | Description                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **NOVA Web**        | A browser-based application for interacting with NOVA's capabilities.                                              |
+| Product / Component | Description                                                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **NOVA Web**        | A browser-based application for interacting with NOVA's capabilities.                                                  |
 | **NOVA Server**     | The server-side service currently powering NOVA Web, handling APIs, AI workflows, authentication, and data management. |
 
 More products and capabilities may be introduced as development progresses.
@@ -62,7 +62,7 @@ For the currently available applications:
 - Node.js and npm
 - MongoDB
 - Groq API key
-- Google AI Studio API key (optional for Gemini integration)
+- Google AI Studio API key
 
 ### 1. Clone the Repository
 
@@ -103,10 +103,12 @@ Component setup and technical details are documented in the component READMEs:
 
 **Proprietary — Local & Non-Commercial Use Only**
 
-Copyright © 2026 Abhishek Sahani. All rights reserved.
-
 NOVA is distributed under a custom proprietary license.
 
 See the [LICENSE](LICENSE) file for usage permissions, restrictions, and other licensing terms.
 
 Third-party components and assets remain subject to their respective licenses.
+
+---
+
+Copyright © 2026 Abhishek Sahani. All rights reserved.

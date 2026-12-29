@@ -112,15 +112,6 @@ export default function Home() {
               GitHub Repository
               <ArrowUpRight size={15} />
             </FadeButton>
-
-            <FadeButton
-              href="https://abhisheksahaniabuilds.github.io/Doc-Stack/projects/NOVA"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Documentation
-              <ArrowUpRight size={15} />
-            </FadeButton>
           </div>
         </section>
       </main>
@@ -129,7 +120,7 @@ export default function Home() {
         <span>© NOVA · Neural Omni Vector Assistant</span>
         <span>One Intelligence. Infinite Control.</span>
         <span className={styles.footerStatus}>
-          <Check size={14} /> Version 1 · Active Development
+          <Check size={14} /> Version 1
         </span>
       </footer>
     </div>
