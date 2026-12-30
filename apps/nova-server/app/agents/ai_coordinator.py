@@ -10,10 +10,11 @@ from app.core.config import settings
 from app.models import MainAIResponse
 from app.prompts import chat_prompt, control_prompt
 from app.prompts.secondary_ai_prompt import CONTEXT_EXTRACTION_PROMPT
-from app.services.ai import google_service, groq_service
+from app.services.ai_service import AIRequestTooLargeError, AIService
 from app.tools.tool_registry import get_available_tools, validate_tool_calls
 
 logger = logging.getLogger(__name__)
+ai_service = AIService()
 
 GROQ_TPM_LIMIT = 8000
 CHAT_OUTPUT_TOKEN_BUDGET = 1536
@@ -360,7 +361,7 @@ async def generate_groq_response(
     if not control_mode:
         selected_tools = None
 
-    primary_result = await groq_service.groq_generate_response(
+    primary_result = await ai_service.primary_generate(
         client=client,
         messages=messages,
         system_prompt=system_prompt,
@@ -382,7 +383,7 @@ async def generate_groq_response(
 
     logger.warning("Groq provider unavailable. Activating fallback.")
 
-    fallback_result = await groq_service.groq_generate_response(
+    fallback_result = await ai_service.primary_generate(
         client=client,
         messages=messages,
         system_prompt=system_prompt,
@@ -424,7 +425,7 @@ async def stream_main_ai_chat_response(
     started = False
 
     try:
-        async for token in groq_service.groq_stream_response(
+        async for token in ai_service.primary_stream(
             client=client,
             messages=fitted_messages,
             system_prompt=system_prompt,
@@ -438,7 +439,7 @@ async def stream_main_ai_chat_response(
 
         return
 
-    except groq_service.GroqRequestTooLargeError:
+    except AIRequestTooLargeError:
         raise RuntimeError(
             "Groq rejected this request because it exceeds the available token "
             "limit. Try a shorter message or a new conversation."
@@ -456,7 +457,7 @@ async def stream_main_ai_chat_response(
     logger.warning("Primary Groq streaming unavailable. Activating fallback.")
 
     try:
-        async for token in groq_service.groq_stream_response(
+        async for token in ai_service.primary_stream(
             client=client,
             messages=fitted_messages,
             system_prompt=system_prompt,
@@ -467,7 +468,7 @@ async def stream_main_ai_chat_response(
             if token:
                 yield token
 
-    except groq_service.GroqRequestTooLargeError:
+    except AIRequestTooLargeError:
         raise RuntimeError(
             "Both Groq models rejected this request because it exceeds the "
             "available token limit. Try a shorter message or a new conversation."
@@ -490,7 +491,7 @@ async def generate_secondary_ai_context(
     context = json.dumps(existing_context, ensure_ascii=False, default=str)
     model = getattr(settings, "gemini_model_primary", None)
 
-    result = await google_service.gemini_generate_response(
+    result = await ai_service.secondary_generate(
         client=client,
         messages=[
             {

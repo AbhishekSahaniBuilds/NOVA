@@ -8,7 +8,7 @@ from app.database.models import UserSettings
 from app.database.user_settings_operations import get_user_settings
 from app.models.prompt import ToolApproval
 from app.services import strip_provider_metadata
-from app.services.ai import ai_coordinator
+from app.agents import ai_coordinator
 from app.services.user_context_service import (
     extract_user_context,
     get_user_context,

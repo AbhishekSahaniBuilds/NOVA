@@ -7,11 +7,11 @@ from app.core.config import settings
 from app.core.database import connect_to_mongodb, disconnect_from_mongodb
 from app.core.logging_config import configure_logging
 from app.database.setup import setup_database
-from app.services.ai.google_service import (
+from app.integrations.ai.providers.google import (
     connect_to_gemini,
     disconnect_to_gemini,
 )
-from app.services.ai.groq_service import (
+from app.integrations.ai.providers.groq import (
     connect_to_groq,
     disconnect_to_groq,
 )
