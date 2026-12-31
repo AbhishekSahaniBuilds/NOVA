@@ -3,7 +3,10 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import HighlightButton from "../../../../components/button/highlight/HighlightButton.jsx";
 import { useUserSettings } from "../../../../contexts/useUserSettings.js";
-import { chatStream } from "../../../../services/api/routes/chat.js";
+import {
+  chatStream,
+  renameMessage,
+} from "../../../../services/api/routes/chat.js";
 import {
   getAccessToken,
   refreshSession,
@@ -45,6 +48,7 @@ function ChatContent({ conversationId: conversation_id }) {
   const navigate = useNavigate();
 
   const submitting = useRef(false);
+  const editSubmitting = useRef(false);
   const requestId = useRef(0);
   const messageSequence = useRef(0);
   const messagesEndRef = useRef(null);
@@ -72,6 +76,7 @@ function ChatContent({ conversationId: conversation_id }) {
   });
   const [sending, setSending] = useState(false);
   const [receiving, setReceiving] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
   const [error, setError] = useState("");
 
   const { settings, loading: settingsLoading } = useUserSettings();
@@ -177,13 +182,67 @@ function ChatContent({ conversationId: conversation_id }) {
     element.style.height = `${element.scrollHeight}px`;
   }, [message]);
 
+  async function handleEditMessage(messageId, content) {
+    if (
+      editSubmitting.current ||
+      !activeConversationId ||
+      !messageId ||
+      !content.trim()
+    ) {
+      return false;
+    }
+
+    editSubmitting.current = true;
+    setRegenerating(true);
+    setError("");
+
+    try {
+      const token = await getValidAccessToken();
+      const response = await renameMessage({
+        token,
+        conversation_id: activeConversationId,
+        message_id: messageId,
+        content,
+      });
+
+      if (
+        !mounted.current ||
+        !response?.success ||
+        !Array.isArray(response.messages)
+      ) {
+        throw new Error("The edited conversation could not be loaded.");
+      }
+
+      setMessages(response.messages);
+      setLastChat(activeConversationId);
+      return true;
+    } catch (err) {
+      if (mounted.current) {
+        setError(err.message || "Failed to edit message.");
+      }
+      return false;
+    } finally {
+      editSubmitting.current = false;
+      if (mounted.current) {
+        setRegenerating(false);
+      }
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
     const content = message.trim();
     const submittedConversationId = currentConversationIdRef.current;
 
-    if (!content || submitting.current || loading || !settingsReady) {
+    if (
+      !content ||
+      submitting.current ||
+      editSubmitting.current ||
+      loading ||
+      regenerating ||
+      !settingsReady
+    ) {
       return;
     }
 
@@ -418,13 +477,18 @@ function ChatContent({ conversationId: conversation_id }) {
             <MessageBubble
               key={item._id || item.id || item._client_id || index}
               message={item}
+              conversationId={activeConversationId}
+              regenerating={regenerating}
+              onEdit={handleEditMessage}
             />
           ))
         )}
 
-        {sending && !receiving && (
+        {(sending || regenerating) && !receiving && (
           <div className={`${styles.messageRow} ${styles.assistantRow}`}>
-            <div className={styles.typing}>NOVA is thinking...</div>
+            <div className={styles.typing}>
+              {regenerating ? "NOVA is regenerating..." : "NOVA is thinking..."}
+            </div>
           </div>
         )}
 
@@ -447,12 +511,23 @@ function ChatContent({ conversationId: conversation_id }) {
             onChange={(event) => setMessage(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Message NOVA"
-            disabled={sending || loading || !settingsReady}
+            disabled={
+              sending ||
+              regenerating ||
+              loading ||
+              !settingsReady
+            }
           />
 
           <HighlightButton
             className={styles.sendBtn}
-            disabled={sending || loading || !settingsReady || !message.trim()}
+            disabled={
+              sending ||
+              regenerating ||
+              loading ||
+              !settingsReady ||
+              !message.trim()
+            }
             aria-label="Send message"
             type="submit"
           >
@@ -461,8 +536,7 @@ function ChatContent({ conversationId: conversation_id }) {
         </form>
 
         <p className={styles.composerHint}>
-          NOVA can make mistakes. Verify important information. NOVA can be
-          slow.
+          NOVA can make mistakes. Verify important information.
         </p>
       </div>
     </section>

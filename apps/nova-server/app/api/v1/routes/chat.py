@@ -5,14 +5,18 @@ from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 
-from app.agents.chat_agent import process_chat, stream_chat
+from app.agents.chat_agent import (
+    process_chat,
+    rename_message as rename_chat_message,
+    stream_chat,
+)
 from app.api.v1.dependencies.authentication import get_current_user
 from app.api.v1.dependencies.frontend import (
     get_frontend_context,
     require_frontend_capability,
 )
 from app.api.v1.routes.conversations import get_database
-from app.api.v1.schemas.messages import CreateMessageSchema
+from app.api.v1.schemas.messages import CreateMessageSchema, EditMessageSchema
 from app.core.frontend import FrontendCapability, FrontendContext
 from app.models.prompt import UserPrompt
 from app.services import conversation_service, message_service
@@ -50,6 +54,71 @@ def get_authenticated_user_id(current_user):
 
 def encode_sse(data: dict) -> str:
     return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.patch(
+    "/{conversation_id}/messages/{message_id}",
+    summary="Rename a Message",
+    description=(
+        "Delete the selected message and all subsequent messages, "
+        "then send the renamed message to NOVA."
+    ),
+)
+async def rename_message(
+    conversation_id: str,
+    message_id: str,
+    body: EditMessageSchema,
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+):
+    database = get_database(request)
+
+    result = await rename_chat_message(
+        main_ai_client=request.app.state.groq_client,
+        secondary_ai_client=getattr(request.app.state, "gemini_client", None),
+        conversation_id=conversation_id,
+        message_id=message_id,
+        content=body.content,
+        database=database,
+        current_user=current_user,
+    )
+
+    if not result.get("success"):
+        error = result.get("error", "")
+
+        if error in {"Invalid conversation ID", "Invalid message ID"}:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error,
+            )
+
+        if error in {"Conversation does not exist", "Message does not exist"}:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=error,
+            )
+
+        if error == "Only user-authored messages can be renamed.":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=error,
+            )
+
+        if error in {
+            "Unable to regenerate NOVA's response.",
+            "NOVA generated an empty response.",
+        }:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=error,
+            )
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=error or "Unable to rename message.",
+        )
+
+    return result
 
 
 @router.post(

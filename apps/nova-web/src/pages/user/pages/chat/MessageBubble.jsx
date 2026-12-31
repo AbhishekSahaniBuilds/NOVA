@@ -1,5 +1,5 @@
 import "katex/dist/katex.min.css";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Pencil, Save, X } from "lucide-react";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -8,6 +8,8 @@ import rehypeKatex from "rehype-katex";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
+import FadeButton from "../../../../components/button/fade/FadeButton.jsx";
+import HighlightButton from "../../../../components/button/highlight/HighlightButton.jsx";
 import { useUserSettings } from "../../../../contexts/useUserSettings.js";
 import styles from "./MessageBubble.module.css";
 
@@ -123,9 +125,47 @@ function CodeBlock({ language, code }) {
   );
 }
 
-function MessageBubble({ message }) {
+function MessageBubble({
+  message,
+  onEdit,
+  regenerating = false,
+  conversationId,
+}) {
   const isUser = message.role === "user";
   const content = normalizeMessageContent(message.content);
+  const [editing, setEditing] = useState(false);
+  const [editContent, setEditContent] = useState(message.content || "");
+  const [editError, setEditError] = useState("");
+
+  const canEdit =
+    isUser &&
+    Boolean(conversationId) &&
+    Boolean(message._id || message.id) &&
+    !message.streaming &&
+    !regenerating;
+
+  async function handleSave() {
+    const nextContent = editContent.trim();
+
+    if (!nextContent) {
+      setEditError("Message content cannot be empty.");
+      return;
+    }
+
+    setEditError("");
+
+    const saved = await onEdit?.(message._id || message.id, nextContent);
+
+    if (saved) {
+      setEditing(false);
+    }
+  }
+
+  function handleCancel() {
+    setEditContent(message.content || "");
+    setEditError("");
+    setEditing(false);
+  }
 
   return (
     <article
@@ -140,35 +180,89 @@ function MessageBubble({ message }) {
       >
         <span className={styles.messageSender}>{isUser ? "You" : "NOVA"}</span>
 
-        <div className={styles.messageContent}>
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
-            rehypePlugins={[rehypeKatex]}
-            components={{
-              code({ className, children, ...props }) {
-                const match = /language-([\w-]+)/.exec(className || "");
+        {editing ? (
+          <div className={styles.editContainer}>
+            <textarea
+              className={styles.editInput}
+              value={editContent}
+              onChange={(event) => setEditContent(event.target.value)}
+              disabled={regenerating}
+              aria-label="Edit message"
+              rows={3}
+            />
+            {editError && (
+              <p className={styles.editError} role="alert">
+                {editError}
+              </p>
+            )}
+            <div className={styles.editActions}>
+              <FadeButton
+                type="button"
+                onClick={handleCancel}
+                disabled={regenerating}
+              >
+                <X size={14} />
+                Cancel
+              </FadeButton>
+              <HighlightButton
+                type="button"
+                onClick={handleSave}
+                disabled={regenerating || !editContent.trim()}
+              >
+                <Save size={14} />
+                {regenerating ? "Regenerating..." : "Save"}
+              </HighlightButton>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className={styles.messageContent}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkMath, remarkBreaks]}
+                rehypePlugins={[rehypeKatex]}
+                components={{
+                  code({ className, children, ...props }) {
+                    const match = /language-([\w-]+)/.exec(className || "");
 
-                const code = String(children).replace(/\n$/, "");
+                    const code = String(children).replace(/\n$/, "");
 
-                if (match) {
-                  return <CodeBlock language={match[1]} code={code} />;
-                }
+                    if (match) {
+                      return <CodeBlock language={match[1]} code={code} />;
+                    }
 
-                return (
-                  <code className={styles.inlineCode} {...props}>
-                    {children}
-                  </code>
-                );
-              },
+                    return (
+                      <code className={styles.inlineCode} {...props}>
+                        {children}
+                      </code>
+                    );
+                  },
 
-              pre({ children }) {
-                return <>{children}</>;
-              },
-            }}
-          >
-            {content}
-          </ReactMarkdown>
-        </div>
+                  pre({ children }) {
+                    return <>{children}</>;
+                  },
+                }}
+              >
+                {content}
+              </ReactMarkdown>
+            </div>
+
+            {canEdit && (
+              <button
+                type="button"
+                className={styles.editButton}
+                onClick={() => {
+                  setEditContent(message.content || "");
+                  setEditError("");
+                  setEditing(true);
+                }}
+                aria-label="Edit message"
+              >
+                <Pencil size={13} />
+                Edit
+              </button>
+            )}
+          </>
+        )}
       </div>
     </article>
   );

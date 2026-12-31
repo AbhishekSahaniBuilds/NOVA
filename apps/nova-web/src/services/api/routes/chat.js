@@ -267,3 +267,22 @@ export async function chat({ token, conversation_id, content }) {
     return await send(token);
   }
 }
+
+export async function renameMessage({
+  token,
+  conversation_id,
+  message_id,
+  content,
+}) {
+  return apiRequest(
+    `/chat/${encodeURIComponent(conversation_id)}/messages/${encodeURIComponent(message_id)}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ content }),
+    },
+  );
+}

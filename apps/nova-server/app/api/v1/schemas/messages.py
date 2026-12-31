@@ -39,3 +39,19 @@ class UpdateMessageSchema(BaseModel):
         if not value.strip():
             raise ValueError("Message content cannot be empty")
         return value
+
+
+class EditMessageSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    content: str = Field(
+        min_length=1,
+        description="Replacement message text.",
+    )
+
+    @field_validator("content")
+    @classmethod
+    def validate_content(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Message content cannot be empty")
+        return value

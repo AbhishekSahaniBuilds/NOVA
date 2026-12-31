@@ -7,8 +7,10 @@ from bson import ObjectId
 from app.database.models import UserSettings
 from app.database.user_settings_operations import get_user_settings
 from app.models.prompt import ToolApproval
+from app.api.v1.schemas.messages import CreateMessageSchema
 from app.services import strip_provider_metadata
 from app.agents import ai_coordinator
+from app.services import conversation_service, message_service
 from app.services.user_context_service import (
     extract_user_context,
     get_user_context,
@@ -218,6 +220,193 @@ async def stream_chat(
         messages=context_messages,
         personalization_enabled=personalization_enabled,
     )
+
+
+async def rename_message(
+    main_ai_client: Any,
+    conversation_id: str,
+    message_id: str,
+    content: str,
+    database: Any,
+    current_user: dict,
+    secondary_ai_client: Any = None,
+) -> dict[str, Any]:
+    if not isinstance(content, str) or not content.strip():
+        return {
+            "success": False,
+            "error": "Message content cannot be empty.",
+        }
+
+    conversation_result = await conversation_service.get_conversation(
+        database=database,
+        current_user=current_user,
+        conversation_id=conversation_id,
+    )
+    if not conversation_result.get("success"):
+        return {
+            "success": False,
+            "error": conversation_result.get("error", "Conversation does not exist"),
+        }
+
+    target_result = await message_service.get_message(
+        database=database,
+        current_user=current_user,
+        conversation_id=conversation_id,
+        message_id=message_id,
+    )
+    if not target_result.get("success"):
+        return {
+            "success": False,
+            "error": target_result.get("error", "Message does not exist"),
+        }
+
+    target = target_result.get("message")
+    if not isinstance(target, dict) or target.get("role") != "user":
+        return {
+            "success": False,
+            "error": "Only user-authored messages can be renamed.",
+        }
+
+    history = []
+    skip = 0
+    page_size = 100
+
+    while True:
+        history_result = await message_service.get_conversation_messages(
+            database=database,
+            conversation_id=conversation_id,
+            current_user=current_user,
+            skip=skip,
+            limit=page_size,
+        )
+        if not history_result.get("success"):
+            return {
+                "success": False,
+                "error": history_result.get("error", "Unable to retrieve messages."),
+            }
+
+        page = history_result.get("messages", [])
+        history.extend(page)
+
+        if len(page) < page_size:
+            break
+        skip += page_size
+
+    target_index = next(
+        (
+            index
+            for index, item in enumerate(history)
+            if item.get("_id") == message_id
+        ),
+        None,
+    )
+    if target_index is None:
+        return {
+            "success": False,
+            "error": "Message does not exist",
+        }
+
+    earlier_history = history[:target_index]
+    messages_to_delete = history[target_index:]
+
+    for item in messages_to_delete:
+        delete_result = await message_service.delete_message(
+            database=database,
+            current_user=current_user,
+            conversation_id=conversation_id,
+            message_id=item["_id"],
+        )
+        if not delete_result.get("success"):
+            return {
+                "success": False,
+                "error": delete_result.get("error", "Unable to delete messages."),
+            }
+
+    ai_response = await process_chat(
+        main_ai_client=main_ai_client,
+        secondary_ai_client=secondary_ai_client,
+        database=database,
+        user_id=current_user["_id"],
+        content=content.strip(),
+        message_history=earlier_history,
+        control_mode=False,
+    )
+    if not ai_response.get("success"):
+        return {
+            "success": False,
+            "error": ai_response.get("error", "Unable to regenerate NOVA's response."),
+        }
+
+    user_message = await message_service.create_message(
+        database=database,
+        current_user=current_user,
+        conversation_id=conversation_id,
+        message_data=CreateMessageSchema(
+            role="user",
+            content=content.strip(),
+        ),
+    )
+    if not user_message.get("success"):
+        return {
+            "success": False,
+            "error": "Unable to save the renamed message.",
+        }
+
+    assistant_content = ai_response.get("content")
+    if not isinstance(assistant_content, str) or not assistant_content.strip():
+        return {
+            "success": False,
+            "error": "NOVA generated an empty response.",
+        }
+
+    assistant_message = await message_service.create_message(
+        database=database,
+        current_user=current_user,
+        conversation_id=conversation_id,
+        message_data=CreateMessageSchema(
+            role="assistant",
+            content=assistant_content,
+        ),
+    )
+    if not assistant_message.get("success"):
+        return {
+            "success": False,
+            "error": "Response generated, but unable to save it.",
+        }
+
+    await conversation_service.update_conversation_timestamp(
+        database=database,
+        current_user=current_user,
+        conversation_id=conversation_id,
+    )
+
+    updated_history_result = await message_service.get_conversation_messages(
+        database=database,
+        conversation_id=conversation_id,
+        current_user=current_user,
+        skip=0,
+        limit=100,
+    )
+    if not updated_history_result.get("success"):
+        return {
+            "success": False,
+            "error": "The renamed conversation could not be retrieved.",
+        }
+
+    return {
+        "success": True,
+        "message": {
+            "_id": user_message.get("message_id"),
+            "role": "user",
+            "content": content.strip(),
+        },
+        "assistant": {
+            "_id": assistant_message.get("message_id"),
+            "role": "assistant",
+            "content": assistant_content,
+        },
+        "messages": updated_history_result.get("messages", []),
+    }
 
 
 async def process_chat(

@@ -51,6 +51,66 @@
   overflow-wrap: anywhere;
 }
 
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 9px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary, #a6adc8);
+  font-family: var(--font-primary, "Geist", sans-serif);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.editButton:hover {
+  color: var(--highlight, #d7c4ff);
+  background: var(--elevated, #1d1828);
+  border-color: var(--border, #30283d);
+}
+
+.editButton:focus-visible,
+.editInput:focus-visible {
+  outline: 2px solid var(--accent, #9669d6);
+  outline-offset: 2px;
+}
+
+.editContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: min(520px, 70vw);
+}
+
+.editInput {
+  width: 100%;
+  min-height: 82px;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #45475a);
+  border-radius: 8px;
+  outline: none;
+  background: var(--surface, #1e1e2e);
+  color: var(--text-primary, #cdd6f4);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.editInput:disabled {
+  opacity: 0.6;
+}
+
+.editError {
+  margin: 0;
+  color: var(--color-error, #f38ba8);
+  font-size: 11px;
+}
+
 .messageContent p {
   margin: 0 0 12px;
 }
@@ -231,6 +291,10 @@
   .messageBubble {
     max-width: 90%;
     padding: 12px 14px;
+  }
+
+  .editContainer {
+    min-width: 0;
   }
 
   .messageContent {
